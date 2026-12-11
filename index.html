@@ -32,7 +32,7 @@
 </head>
 <body>
 
-  <!-- Lớp nền Video + Lụa biển + Canvas gợn sóng tương tác -->
+  <!-- Lớp Video nền + Sương biển + Canvas lưới sóng giao thoa toàn màn hình -->
   <div class="gate-backdrop" aria-hidden="true">
     <div class="gate-backdrop-silk"></div>
     <img id="gateBackdropImg" class="gate-backdrop-img is-hidden" alt="" />
@@ -49,6 +49,12 @@
     <div class="gate-backdrop-veil"></div>
     <canvas id="oceanCanvas" class="ocean-canvas"></canvas>
   </div>
+
+  <!-- Lớp tạo vòng nhiễu sóng quang học khi chạm / click -->
+  <div id="rippleLayer" class="ripple-layer" aria-hidden="true"></div>
+
+  <!-- Con trỏ ánh sáng ngọc trai trên PC/Laptop -->
+  <div id="pearlCursor" class="pearl-cursor" aria-hidden="true"></div>
 
   <!-- Màn chuyển cảnh mượt khi bước vào tuyến -->
   <div id="pageTransitionCurtain" class="page-curtain" aria-hidden="true"></div>
@@ -150,23 +156,26 @@
 
   <!-- Khối trung tâm Gate -->
   <main class="gate-stage">
-    <section class="gate-center" aria-labelledby="gateTitle">
+    <section class="gate-center" id="gateCenter" aria-labelledby="gateTitle">
 
-      <p class="gate-location-badge">
+      <button type="button" id="crestPulseBtn" class="gate-location-badge" title="Chạm để tạo sóng">
         <span>凌漠</span>
         <span class="badge-dot" aria-hidden="true"></span>
         <span>上海陆家嘴</span>
-      </p>
+      </button>
 
-      <!-- Khung chân dung kèm 2 nút ngọc ẩn chữ (Ảnh & Video) -->
-      <div class="gate-avatar-stage">
+      <!-- Khung chân dung sạch cân đối (1 nút ngọc ảnh gọn góc trên, bấm ảnh để xem lớn) -->
+      <div class="gate-avatar-stage" id="avatarStage">
+        <span class="avatar-pulse-halo" aria-hidden="true"></span>
+        <span class="avatar-orbit avatar-orbit--outer" aria-hidden="true"></span>
+        <span class="avatar-orbit avatar-orbit--inner" aria-hidden="true"></span>
+
         <button
           type="button"
           id="gateAvatarTrigger"
           class="gate-avatar-wrap"
           title="Xem ảnh chân dung"
           aria-label="Xem chân dung Lăng Mạc">
-          <span class="avatar-orbit" aria-hidden="true"></span>
           <span class="gate-avatar-ring">
             <img id="gatePortraitImg" class="gate-avatar-img is-hidden" alt="Lăng Mạc" />
             <span id="gatePortraitPlaceholder" class="gate-avatar-fallback">
@@ -176,35 +185,21 @@
           <span class="gate-avatar-tag">38F · Lăng Thị</span>
         </button>
 
-        <!-- Nút icon gọn không chữ cho Ảnh & Video -->
         <button
           type="button"
           id="avatarGalleryBtn"
-          class="avatar-jewel avatar-jewel--top"
+          class="avatar-jewel"
           title="Thư viện ảnh"
           aria-label="Mở thư viện ảnh">
-          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/>
-            <circle cx="9" cy="10" r="1.4"/>
-            <path d="m20.5 16-4.5-4.5-6.5 6.5"/>
-          </svg>
-        </button>
-
-        <button
-          type="button"
-          id="avatarVideoBtn"
-          class="avatar-jewel avatar-jewel--bottom"
-          title="Video giới thiệu"
-          aria-label="Mở video giới thiệu">
-          <svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor" aria-hidden="true">
-            <path d="M8 6.2v11.6a.8.8 0 0 0 1.24.67l9.2-5.8a.8.8 0 0 0 0-1.34l-9.2-5.8A.8.8 0 0 0 8 6.2Z"/>
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/>
           </svg>
         </button>
       </div>
 
       <p class="gate-ornament-role">✦ Thượng Hải · Tập Đoàn Lăng Thị · Phó Tổng Giám Đốc ✦</p>
 
-      <h1 id="gateTitle" class="gate-title">Lăng Mạc</h1>
+      <h1 id="gateTitle" class="gate-title" data-text="Lăng Mạc">Lăng Mạc</h1>
 
       <p class="gate-subtitle">Líng Mò · Chọn tuyến hồ sơ</p>
 
@@ -213,11 +208,11 @@
         là khoảng lặng sâu thẳm hơn cả mặt nước sông Hoàng Phố lúc về đêm.”
       </blockquote>
 
-      <!-- 2 CỔNG CHỌN TUYẾN THIẾT KẾ LỤA KÍNH -->
+      <!-- 2 CỔNG CHỌN TUYẾN LỤA KÍNH 3D TƯƠNG TÁC -->
       <div class="gate-routes" role="navigation" aria-label="Chọn tuyến trải nghiệm">
 
-        <!-- Tuyến 01: User Cố Định -->
         <article class="route-portal route-portal--pearl" data-route-aura="pearl">
+          <span class="portal-spotlight" aria-hidden="true"></span>
           <span class="portal-sheen" aria-hidden="true"></span>
           <a href="tuyen-co-dinh.html" class="route-portal-link" data-transition-link>
             <div class="portal-top">
@@ -237,8 +232,8 @@
           </a>
         </article>
 
-        <!-- Tuyến 02: User Tự Do -->
         <article class="route-portal route-portal--ocean" data-route-aura="ocean">
+          <span class="portal-spotlight" aria-hidden="true"></span>
           <span class="portal-sheen" aria-hidden="true"></span>
           <a href="tuyen-tu-do.html" class="route-portal-link" data-transition-link>
             <div class="portal-top">
@@ -260,7 +255,7 @@
 
       </div>
 
-      <!-- Dải tương tác tinh gọn: Bật nhạc & AI Studio (đã ẩn hoàn toàn chữ Video / Thư viện ảnh) -->
+      <!-- Dải tương tác gọn: Bật nhạc nền & Google AI Studio -->
       <div class="gate-footer-bar">
         <button type="button" id="gateStartMusicBtn" class="ambient-pill">
           <span class="eq-bars eq-bars--sm" id="heroEqBars" aria-hidden="true">
@@ -285,22 +280,7 @@
     </section>
   </main>
 
-  <!-- MODAL XEM VIDEO -->
-  <div id="videoModal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="videoModalTitle" hidden>
-    <div class="modal-card modal-card--video">
-      <div class="modal-head">
-        <div>
-          <p class="modal-kicker">SHANGHAI · VIDEO ARCHIVE</p>
-          <h3 id="videoModalTitle" class="modal-title">Tư Liệu Hình Ảnh Động</h3>
-        </div>
-        <button type="button" id="videoModalClose" class="icon-btn" aria-label="Đóng video">×</button>
-      </div>
-      <div id="videoModalStage" class="video-stage"></div>
-      <p id="videoModalCaption" class="modal-caption"></p>
-    </div>
-  </div>
-
-  <!-- MODAL PHÓNG TO ẢNH -->
+  <!-- MODAL PHÓNG TO ẢNH / THƯ VIỆN ẢNH -->
   <div id="lightboxModal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="lightboxTitle" hidden>
     <div class="modal-card modal-card--image">
       <div class="modal-head">

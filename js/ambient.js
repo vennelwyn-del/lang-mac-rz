@@ -1,5 +1,5 @@
 /* ==========================================================================
-   AMBIENT CANVAS: SÓNG LỤA BIỂN, HẠT NGỌC TRAI & GỢN SÓNG TƯƠNG TÁC
+   AMBIENT WAVE ENGINE: LƯỚI SÓNG BIỂN GIAO THOA, SAO NƯỚC & NHIỄU SÓNG CHẠM
    ========================================================================== */
 
 (function () {
@@ -9,10 +9,11 @@
   var height = 0;
   var dpr = 1;
   var rafId = null;
-  var particles = [];
-  var ripples = [];
+  var glints = [];
+  var waves = [];
+  var pointer = { x: -9999, y: -9999, active: false };
   var time = 0;
-  var auraBoost = 0;
+  var energy = 0;
 
   function isDarkTheme() {
     return document.documentElement.getAttribute('data-theme') === 'dark';
@@ -28,117 +29,193 @@
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   }
 
-  function initParticles() {
-    particles = [];
-    var count = width < 640 ? 18 : 30;
+  function initGlints() {
+    glints = [];
+    var count = width < 640 ? 18 : 34;
     for (var i = 0; i < count; i++) {
-      particles.push({
+      glints.push({
         x: Math.random() * width,
         y: Math.random() * height,
-        r: 1.1 + Math.random() * 2.2,
-        vx: (Math.random() - 0.5) * 0.22,
-        vy: -0.12 - Math.random() * 0.28,
+        size: 1.4 + Math.random() * 2.6,
+        vx: (Math.random() - 0.5) * 0.2,
+        vy: -0.08 - Math.random() * 0.22,
         phase: Math.random() * Math.PI * 2,
-        speed: 0.015 + Math.random() * 0.02
+        speed: 0.02 + Math.random() * 0.03,
+        isStar: Math.random() > 0.58
       });
     }
   }
 
-  function spawnRipple(x, y, maxRadius, alpha) {
-    if (ripples.length > 10) ripples.shift();
-    ripples.push({
+  // Tạo xung nhiễu sóng đa pha tại (x, y)
+  function spawnInterference(x, y, strength) {
+    if (waves.length > 14) waves.shift();
+    waves.push({
       x: x,
       y: y,
-      r: 4,
-      maxR: maxRadius || 95,
-      alpha: alpha || 0.28
+      r: 8,
+      maxR: Math.max(width, height) * 0.42,
+      speed: strength > 1 ? 4.8 : 3.2,
+      alpha: strength > 1 ? 0.55 : 0.24,
+      rings: strength > 1 ? 3 : 2,
+      freq: 0.14
     });
+    energy = Math.min(1.6, energy + (strength > 1 ? 0.85 : 0.22));
   }
 
-  function drawSilkWaves(dark) {
-    var waveColor1 = dark ? 'rgba(22, 114, 182, 0.12)' : 'rgba(10, 89, 147, 0.07)';
-    var waveColor2 = dark ? 'rgba(198, 207, 217, 0.08)' : 'rgba(198, 207, 217, 0.24)';
+  // Tính độ lệch nhiễu sóng tại điểm (x, y) do các cú chạm & con trỏ gây ra
+  function getDisplacement(x, y) {
+    var dy = 0;
 
-    for (var w = 0; w < 2; w++) {
+    // Lực đẩy nước quanh con trỏ / ngón tay đang di chuyển
+    if (pointer.active) {
+      var dxp = x - pointer.x;
+      var dyp = y - pointer.y;
+      var distP = Math.sqrt(dxp * dxp + dyp * dyp);
+      if (distP < 190) {
+        var factor = (1 - distP / 190);
+        dy += Math.sin(distP * 0.06 - time * 5) * factor * 18;
+      }
+    }
+
+    // Giao thoa sóng từ các điểm vừa chạm
+    for (var i = 0; i < waves.length; i++) {
+      var w = waves[i];
+      var dxw = x - w.x;
+      var dyw = y - w.y;
+      var distW = Math.sqrt(dxw * dxw + dyw * dyw);
+      var diff = Math.abs(distW - w.r);
+      if (diff < 90) {
+        var env = (1 - diff / 90) * w.alpha;
+        dy += Math.sin(distW * w.freq - time * 8) * env * 34;
+      }
+    }
+
+    return dy;
+  }
+
+  // Vẽ 8 dải sóng lụa phủ toàn màn hình (phản ứng cong gợn khi chạm)
+  function drawInterferenceMesh(dark) {
+    var lines = width < 640 ? 6 : 9;
+    var isMusic = document.body.classList.contains('is-music-active');
+    var musicAmp = isMusic ? 6 : 0;
+
+    for (var l = 0; l < lines; l++) {
+      var ratio = (l + 1) / (lines + 1);
+      var baseY = height * ratio;
+      var amp = 10 + (l % 3) * 5 + energy * 10 + musicAmp;
+      var step = width < 640 ? 22 : 18;
+
       ctx.beginPath();
-      var baseY = height * (w === 0 ? 0.72 : 0.8);
-      var amp = (w === 0 ? 22 : 16) + auraBoost * 8;
-      ctx.moveTo(0, baseY);
+      for (var x = 0; x <= width + step; x += step) {
+        var baseWave =
+          Math.sin(x * 0.0042 + time * (0.7 + l * 0.08) + l) * amp +
+          Math.cos(x * 0.0021 - time * 0.45 + l * 1.4) * (amp * 0.45);
+        var rippleY = getDisplacement(x, baseY + baseWave);
+        var y = baseY + baseWave + rippleY;
 
-      for (var x = 0; x <= width; x += 28) {
-        var y =
-          baseY +
-          Math.sin(x * 0.004 + time * (w === 0 ? 0.7 : -0.55) + w * 2) * amp +
-          Math.cos(x * 0.0022 + time * 0.4) * 10;
-        ctx.lineTo(x, y);
+        if (x === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
       }
 
-      ctx.lineTo(width, height);
-      ctx.lineTo(0, height);
-      ctx.closePath();
-      ctx.fillStyle = w === 0 ? waveColor1 : waveColor2;
-      ctx.fill();
+      var lineAlpha = dark
+        ? (0.09 + (l % 2) * 0.06 + energy * 0.05)
+        : (0.07 + (l % 2) * 0.04 + energy * 0.04);
+
+      ctx.strokeStyle = dark
+        ? (l % 2 === 0
+            ? 'rgba(198, 207, 217, ' + lineAlpha.toFixed(3) + ')'
+            : 'rgba(22, 114, 182, ' + (lineAlpha * 1.4).toFixed(3) + ')')
+        : (l % 2 === 0
+            ? 'rgba(10, 89, 147, ' + lineAlpha.toFixed(3) + ')'
+            : 'rgba(5, 39, 94, ' + (lineAlpha * 0.7).toFixed(3) + ')');
+
+      ctx.lineWidth = l % 2 === 0 ? 1.15 : 0.85;
+      ctx.stroke();
     }
+  }
+
+  function drawStarGlint(x, y, r, color) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.fillStyle = color;
+    ctx.beginPath();
+    ctx.moveTo(0, -r * 2.2);
+    ctx.quadraticCurveTo(0, 0, r * 2.2, 0);
+    ctx.quadraticCurveTo(0, 0, 0, r * 2.2);
+    ctx.quadraticCurveTo(0, 0, -r * 2.2, 0);
+    ctx.quadraticCurveTo(0, 0, 0, -r * 2.2);
+    ctx.fill();
+    ctx.restore();
   }
 
   function frame() {
     if (!ctx) return;
     var dark = isDarkTheme();
-    time += 0.014;
-    auraBoost *= 0.96;
+    time += 0.015;
+    energy *= 0.965;
 
     ctx.clearRect(0, 0, width, height);
-    drawSilkWaves(dark);
+    drawInterferenceMesh(dark);
 
-    // Hạt ngọc trai trôi
-    for (var i = 0; i < particles.length; i++) {
-      var p = particles[i];
-      p.x += p.vx;
-      p.y += p.vy;
-      p.phase += p.speed;
+    // Cập nhật vòng sóng giao thoa
+    for (var w = waves.length - 1; w >= 0; w--) {
+      var wave = waves[w];
+      wave.r += wave.speed;
+      wave.alpha *= 0.968;
 
-      if (p.y < -12) {
-        p.y = height + 12;
-        p.x = Math.random() * width;
-      }
-      if (p.x < -12) p.x = width + 12;
-      if (p.x > width + 12) p.x = -12;
-
-      var glow = 0.25 + 0.55 * (0.5 + 0.5 * Math.sin(p.phase));
-      ctx.beginPath();
-      ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-      ctx.fillStyle = dark
-        ? 'rgba(250, 246, 240, ' + (glow * 0.45).toFixed(3) + ')'
-        : 'rgba(10, 89, 147, ' + (glow * 0.28).toFixed(3) + ')';
-      ctx.fill();
-    }
-
-    // Gợn sóng khi chạm / click
-    for (var j = ripples.length - 1; j >= 0; j--) {
-      var rp = ripples[j];
-      rp.r += 1.9;
-      rp.alpha *= 0.965;
-
-      if (rp.alpha < 0.015 || rp.r >= rp.maxR) {
-        ripples.splice(j, 1);
+      if (wave.alpha < 0.015 || wave.r > wave.maxR) {
+        waves.splice(w, 1);
         continue;
       }
 
-      ctx.beginPath();
-      ctx.arc(rp.x, rp.y, rp.r, 0, Math.PI * 2);
-      ctx.strokeStyle = dark
-        ? 'rgba(198, 207, 217, ' + rp.alpha.toFixed(3) + ')'
-        : 'rgba(10, 89, 147, ' + (rp.alpha * 0.85).toFixed(3) + ')';
-      ctx.lineWidth = 1.2;
-      ctx.stroke();
+      for (var ring = 0; ring < wave.rings; ring++) {
+        var r = wave.r - ring * 18;
+        if (r <= 2) continue;
+        var a = wave.alpha * (1 - ring * 0.28);
+        ctx.beginPath();
+        ctx.arc(wave.x, wave.y, r, 0, Math.PI * 2);
+        ctx.strokeStyle = dark
+          ? (ring === 0 ? 'rgba(250, 246, 240, ' + a.toFixed(3) + ')' : 'rgba(22, 114, 182, ' + a.toFixed(3) + ')')
+          : (ring === 0 ? 'rgba(10, 89, 147, ' + a.toFixed(3) + ')' : 'rgba(5, 39, 94, ' + (a * 0.7).toFixed(3) + ')');
+        ctx.lineWidth = ring === 0 ? 1.4 : 0.9;
+        ctx.stroke();
+      }
+    }
+
+    // Sao nước lấp lánh & hạt ngọc trai
+    for (var i = 0; i < glints.length; i++) {
+      var g = glints[i];
+      g.x += g.vx;
+      g.y += g.vy;
+      g.phase += g.speed;
+
+      if (g.y < -16) {
+        g.y = height + 16;
+        g.x = Math.random() * width;
+      }
+      if (g.x < -16) g.x = width + 16;
+      if (g.x > width + 16) g.x = -16;
+
+      var glow = 0.2 + 0.75 * (0.5 + 0.5 * Math.sin(g.phase));
+      var col = dark
+        ? 'rgba(250, 246, 240, ' + (glow * 0.58).toFixed(3) + ')'
+        : 'rgba(10, 89, 147, ' + (glow * 0.34).toFixed(3) + ')';
+
+      if (g.isStar) {
+        drawStarGlint(g.x, g.y, g.size * 0.95, col);
+      } else {
+        ctx.beginPath();
+        ctx.arc(g.x, g.y, g.size, 0, Math.PI * 2);
+        ctx.fillStyle = col;
+        ctx.fill();
+      }
     }
 
     rafId = window.requestAnimationFrame(frame);
   }
 
   function start() {
-    if (rafId) return;
-    rafId = window.requestAnimationFrame(frame);
+    if (!rafId) rafId = window.requestAnimationFrame(frame);
   }
 
   function stop() {
@@ -159,27 +236,38 @@
     if (!ctx) return;
 
     resize();
-    initParticles();
+    initGlints();
     start();
 
     window.addEventListener('resize', function () {
       resize();
-      initParticles();
+      initGlints();
     });
 
-    // Tạo gợn sóng nhẹ khi bấm/chạm
-    var lastMove = 0;
+    var lastTrail = 0;
     document.addEventListener('pointerdown', function (e) {
-      spawnRipple(e.clientX, e.clientY, 110, 0.32);
+      pointer.x = e.clientX;
+      pointer.y = e.clientY;
+      pointer.active = true;
+      spawnInterference(e.clientX, e.clientY, 2);
     });
 
     document.addEventListener('pointermove', function (e) {
-      if (e.pointerType !== 'mouse') return;
+      pointer.x = e.clientX;
+      pointer.y = e.clientY;
+      pointer.active = true;
+
       var now = Date.now();
-      if (now - lastMove > 140) {
-        lastMove = now;
-        spawnRipple(e.clientX, e.clientY, 55, 0.14);
+      if (now - lastTrail > 110) {
+        lastTrail = now;
+        spawnInterference(e.clientX, e.clientY, 1);
       }
+    });
+
+    document.addEventListener('pointerup', function () {
+      setTimeout(function () {
+        pointer.active = false;
+      }, 300);
     });
 
     document.addEventListener('visibilitychange', function () {
@@ -189,8 +277,10 @@
   });
 
   window.AmbientCanvas = {
-    pulse: function () {
-      auraBoost = 1;
+    pulse: function (x, y) {
+      var cx = typeof x === 'number' ? x : width / 2;
+      var cy = typeof y === 'number' ? y : height / 2;
+      spawnInterference(cx, cy, 2);
     }
   };
 })();

@@ -1,40 +1,45 @@
 /* ==========================================================================
-   GATE INTERFACE: OCEAN DEPTHS, PEARL GLOW & SCULPTED ROUTE PORTALS
+   GATE INTERFACE: NHIỄU SÓNG QUANG HỌC, LỤA 3D TƯƠNG TÁC & CHÂN DUNG NGỌC TRAI
    ========================================================================== */
 
-/* ---- NỀN VIDEO, LỤA & CANVAS GỢN SÓNG ---- */
+/* ---- NỀN VIDEO, LỤA & CANVAS GIAO THOA SÓNG ---- */
 .gate-backdrop {
   position: fixed;
   inset: 0;
   z-index: var(--z-backdrop);
   overflow: hidden;
   pointer-events: none;
-  transition: filter 0.6s ease;
 }
 
 .gate-backdrop-silk {
   position: absolute;
-  inset: 0;
+  inset: -8%;
   background:
-    radial-gradient(circle at 18% 18%, rgba(10, 89, 147, 0.14), transparent 46%),
-    radial-gradient(circle at 82% 24%, rgba(198, 207, 217, 0.42), transparent 48%),
-    radial-gradient(circle at 50% 88%, rgba(5, 39, 94, 0.14), transparent 54%);
-  transition: opacity 0.6s ease, transform 0.8s ease;
+    radial-gradient(circle at 18% 20%, rgba(10, 89, 147, 0.16), transparent 44%),
+    radial-gradient(circle at 82% 24%, rgba(198, 207, 217, 0.44), transparent 46%),
+    radial-gradient(circle at 52% 86%, rgba(5, 39, 94, 0.14), transparent 52%);
+  animation: silkFloat 16s ease-in-out infinite alternate;
+  transition: filter 0.6s ease, transform 0.8s ease;
 }
 
 [data-theme="dark"] .gate-backdrop-silk {
   background:
-    radial-gradient(circle at 18% 20%, rgba(10, 89, 147, 0.36), transparent 48%),
-    radial-gradient(circle at 84% 28%, rgba(198, 207, 217, 0.14), transparent 46%),
-    radial-gradient(circle at 50% 88%, rgba(10, 89, 147, 0.28), transparent 56%);
+    radial-gradient(circle at 18% 22%, rgba(10, 89, 147, 0.42), transparent 48%),
+    radial-gradient(circle at 84% 28%, rgba(198, 207, 217, 0.16), transparent 46%),
+    radial-gradient(circle at 50% 88%, rgba(22, 114, 182, 0.28), transparent 56%);
+}
+
+@keyframes silkFloat {
+  0% { transform: translate3d(-1.5%, -1%, 0) scale(1); }
+  100% { transform: translate3d(1.5%, 1.5%, 0) scale(1.05); }
 }
 
 body[data-aura="pearl"] .gate-backdrop-silk {
-  transform: scale(1.04);
+  filter: brightness(1.06);
 }
 
 body[data-aura="ocean"] .gate-backdrop-silk {
-  transform: scale(1.06);
+  filter: saturate(1.22);
 }
 
 .gate-backdrop-img,
@@ -44,6 +49,8 @@ body[data-aura="ocean"] .gate-backdrop-silk {
   width: 100%;
   height: 100%;
   object-fit: cover;
+  transform: scale(1.02);
+  transition: transform 0.6s ease;
 }
 
 .gate-backdrop-veil {
@@ -59,6 +66,137 @@ body[data-aura="ocean"] .gate-backdrop-silk {
   height: 100%;
 }
 
+/* ---- LỚP NHIỄU SÓNG QUANG HỌC KHI CHẠM ---- */
+.ripple-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 5;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.touch-shockwave {
+  position: fixed;
+  width: 24px;
+  height: 24px;
+  margin-left: -12px;
+  margin-top: -12px;
+  border-radius: 50%;
+  pointer-events: none;
+  border: 1.5px solid rgba(10, 89, 147, 0.45);
+  box-shadow:
+    0 0 18px rgba(198, 207, 217, 0.35),
+    inset 0 0 12px rgba(10, 89, 147, 0.2);
+  backdrop-filter: blur(2px) brightness(1.08);
+  -webkit-backdrop-filter: blur(2px) brightness(1.08);
+  animation: shockwaveExpand 0.9s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+[data-theme="dark"] .touch-shockwave {
+  border-color: rgba(198, 207, 217, 0.55);
+  box-shadow:
+    0 0 24px rgba(22, 114, 182, 0.45),
+    inset 0 0 14px rgba(250, 246, 240, 0.16);
+}
+
+.touch-shockwave--echo {
+  animation-duration: 1.15s;
+  animation-delay: 0.08s;
+  border-style: dashed;
+  opacity: 0.7;
+}
+
+@keyframes shockwaveExpand {
+  0% {
+    transform: scale(0.4);
+    opacity: 0.95;
+  }
+  100% {
+    transform: scale(11);
+    opacity: 0;
+  }
+}
+
+/* Hiệu ứng nhiễu sóng rung pha trên chữ & khung */
+.is-wave-glitched {
+  animation: waveInterference 0.52s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes waveInterference {
+  0% {
+    transform: skewX(0deg) scale(1);
+    filter: blur(0px);
+    text-shadow: none;
+  }
+  20% {
+    transform: skewX(-4deg) scale(1.015, 0.985);
+    filter: blur(0.6px);
+    text-shadow: -3px 0 rgba(10, 89, 147, 0.55), 3px 0 rgba(198, 207, 217, 0.7);
+  }
+  45% {
+    transform: skewX(3deg) scale(0.99, 1.015);
+    filter: blur(0.3px);
+    text-shadow: 2px 0 rgba(22, 114, 182, 0.45), -2px 0 rgba(250, 246, 240, 0.55);
+  }
+  70% {
+    transform: skewX(-1.2deg) scale(1.005);
+    filter: blur(0px);
+    text-shadow: -1px 0 rgba(10, 89, 147, 0.25);
+  }
+  100% {
+    transform: skewX(0deg) scale(1);
+    filter: blur(0px);
+    text-shadow: none;
+  }
+}
+
+/* ---- CON TRỎ ÁNH SÁNG NGỌC TRAI (CHỈ BẬT TRÊN CHUỘT PC) ---- */
+.pearl-cursor {
+  display: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .pearl-cursor {
+    display: block;
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 95;
+    width: 30px;
+    height: 30px;
+    margin-left: -15px;
+    margin-top: -15px;
+    border-radius: 50%;
+    border: 1px solid rgba(10, 89, 147, 0.42);
+    background: radial-gradient(circle, rgba(198, 207, 217, 0.18), transparent 70%);
+    pointer-events: none;
+    opacity: 0;
+    transition: width 0.22s ease, height 0.22s ease, margin 0.22s ease, border-color 0.22s ease, opacity 0.3s ease;
+    will-change: transform;
+  }
+
+  [data-theme="dark"] .pearl-cursor {
+    border-color: rgba(250, 246, 240, 0.45);
+    background: radial-gradient(circle, rgba(22, 114, 182, 0.22), transparent 70%);
+  }
+
+  .pearl-cursor.is-visible {
+    opacity: 1;
+  }
+
+  .pearl-cursor.is-hovering {
+    width: 46px;
+    height: 46px;
+    margin-left: -23px;
+    margin-top: -23px;
+    border-color: var(--ocean-blue-bright);
+  }
+
+  .pearl-cursor.is-pressing {
+    transform: scale(0.75);
+  }
+}
+
 /* ---- MÀN CHUYỂN CẢNH ---- */
 .page-curtain {
   position: fixed;
@@ -66,7 +204,7 @@ body[data-aura="ocean"] .gate-backdrop-silk {
   z-index: 200;
   pointer-events: none;
   opacity: 0;
-  background: radial-gradient(circle at center, var(--ocean-blue) 0%, var(--deep-ocean) 70%);
+  background: radial-gradient(circle at center, var(--ocean-blue) 0%, var(--deep-ocean) 72%);
   transition: opacity 0.36s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
@@ -134,7 +272,6 @@ body[data-aura="ocean"] .gate-backdrop-silk {
   border-color: var(--ocean-blue);
 }
 
-/* Sóng âm equalizer */
 .eq-bars {
   display: inline-flex;
   align-items: flex-end;
@@ -158,13 +295,8 @@ body[data-aura="ocean"] .gate-backdrop-silk {
   animation: eqDance 0.9s ease-in-out infinite;
 }
 
-.is-playing .eq-bars i:nth-child(2) {
-  animation-delay: 0.2s;
-}
-
-.is-playing .eq-bars i:nth-child(3) {
-  animation-delay: 0.42s;
-}
+.is-playing .eq-bars i:nth-child(2) { animation-delay: 0.2s; }
+.is-playing .eq-bars i:nth-child(3) { animation-delay: 0.42s; }
 
 @keyframes eqDance {
   0%, 100% { height: 4px; }
@@ -185,6 +317,7 @@ body[data-aura="ocean"] .gate-backdrop-silk {
   display: flex;
   align-items: center;
   justify-content: center;
+  perspective: 1100px;
 }
 
 .gate-center {
@@ -194,17 +327,17 @@ body[data-aura="ocean"] .gate-backdrop-silk {
   display: flex;
   flex-direction: column;
   align-items: center;
-  animation: gateFadeIn 0.75s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: gateFadeIn 0.85s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 @keyframes gateFadeIn {
-  from { opacity: 0; transform: translateY(14px); }
+  from { opacity: 0; transform: translateY(18px); }
   to { opacity: 1; transform: translateY(0); }
 }
 
 .gate-location-badge {
-  margin: 0 0 18px;
-  padding: 5px 15px;
+  margin: 0 0 20px;
+  padding: 5px 16px;
   border-radius: var(--radius-pill);
   font-family: var(--font-hanzi);
   font-size: 0.8rem;
@@ -217,16 +350,23 @@ body[data-aura="ocean"] .gate-backdrop-silk {
   display: inline-flex;
   align-items: center;
   gap: 10px;
+  transition: transform 0.25s ease, border-color 0.25s ease;
+}
+
+.gate-location-badge:hover {
+  transform: scale(1.04);
+  border-color: var(--ocean-blue-bright);
 }
 
 .badge-dot {
-  width: 4px;
-  height: 4px;
+  width: 5px;
+  height: 5px;
   border-radius: 50%;
-  background: var(--ocean-blue);
+  background: var(--ocean-blue-bright);
+  box-shadow: 0 0 8px var(--ocean-blue-bright);
 }
 
-/* ---- AVATAR TRÒN & 2 VIÊN NGỌC ICON (KHÔNG CHỮ) ---- */
+/* ---- AVATAR TRÒN ĐA VÒNG QUAY & CHỈ 1 NÚT NGỌC GỌN ---- */
 .gate-avatar-stage {
   position: relative;
   display: inline-flex;
@@ -235,8 +375,67 @@ body[data-aura="ocean"] .gate-backdrop-silk {
   margin-bottom: 18px;
 }
 
+.avatar-pulse-halo {
+  position: absolute;
+  width: 146px;
+  height: 146px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(10, 89, 147, 0.22) 0%, transparent 70%);
+  animation: haloBreathe 4.2s ease-in-out infinite;
+  pointer-events: none;
+}
+
+[data-theme="dark"] .avatar-pulse-halo {
+  background: radial-gradient(circle, rgba(22, 114, 182, 0.35) 0%, transparent 72%);
+}
+
+body.is-music-active .avatar-pulse-halo {
+  animation-duration: 1.8s;
+  transform: scale(1.12);
+}
+
+@keyframes haloBreathe {
+  0%, 100% { transform: scale(0.96); opacity: 0.55; }
+  50% { transform: scale(1.1); opacity: 0.95; }
+}
+
+.avatar-orbit {
+  position: absolute;
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+.avatar-orbit--outer {
+  width: 152px;
+  height: 152px;
+  border: 1px dashed rgba(10, 89, 147, 0.34);
+  animation: orbitSpin 26s linear infinite;
+}
+
+.avatar-orbit--inner {
+  width: 138px;
+  height: 138px;
+  border: 1px solid transparent;
+  border-top-color: rgba(198, 207, 217, 0.65);
+  border-left-color: rgba(10, 89, 147, 0.45);
+  animation: orbitSpinReverse 14s linear infinite;
+}
+
+[data-theme="dark"] .avatar-orbit--outer {
+  border-color: rgba(198, 207, 217, 0.28);
+}
+
+@keyframes orbitSpin {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes orbitSpinReverse {
+  to { transform: rotate(-360deg); }
+}
+
 .gate-avatar-wrap {
   position: relative;
+  z-index: 2;
   display: inline-flex;
   flex-direction: column;
   align-items: center;
@@ -244,38 +443,18 @@ body[data-aura="ocean"] .gate-backdrop-silk {
 }
 
 .gate-avatar-wrap:hover {
-  transform: scale(1.03);
-}
-
-.avatar-orbit {
-  position: absolute;
-  top: -8px;
-  left: -8px;
-  width: 142px;
-  height: 142px;
-  border-radius: 50%;
-  border: 1px dashed rgba(10, 89, 147, 0.28);
-  pointer-events: none;
-  animation: orbitSpin 28s linear infinite;
-}
-
-[data-theme="dark"] .avatar-orbit {
-  border-color: rgba(198, 207, 217, 0.24);
-}
-
-@keyframes orbitSpin {
-  to { transform: rotate(360deg); }
+  transform: scale(1.035);
 }
 
 .gate-avatar-ring {
-  width: 126px;
-  height: 126px;
+  width: 124px;
+  height: 124px;
   padding: 4px;
   border-radius: 50%;
-  background: linear-gradient(135deg, var(--pearl) 0%, var(--ice-silver) 45%, var(--ocean-blue) 100%);
+  background: conic-gradient(from 0deg, var(--pearl), var(--ice-silver), var(--ocean-blue), var(--pearl));
   box-shadow:
-    0 16px 38px -12px rgba(5, 39, 94, 0.38),
-    0 0 0 6px rgba(198, 207, 217, 0.14);
+    0 16px 38px -12px rgba(5, 39, 94, 0.4),
+    0 0 0 5px rgba(198, 207, 217, 0.14);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -294,7 +473,7 @@ body[data-aura="ocean"] .gate-backdrop-silk {
   align-items: center;
   justify-content: center;
   background:
-    radial-gradient(circle at 30% 25%, rgba(250, 246, 240, 0.2), transparent 52%),
+    radial-gradient(circle at 30% 25%, rgba(250, 246, 240, 0.22), transparent 52%),
     linear-gradient(145deg, var(--deep-ocean) 0%, var(--ocean-blue) 100%);
   color: var(--pearl);
 }
@@ -307,7 +486,7 @@ body[data-aura="ocean"] .gate-backdrop-silk {
 
 .gate-avatar-tag {
   position: relative;
-  z-index: 2;
+  z-index: 3;
   margin-top: -12px;
   padding: 3px 12px;
   border-radius: var(--radius-pill);
@@ -316,16 +495,18 @@ body[data-aura="ocean"] .gate-backdrop-silk {
   letter-spacing: 0.06em;
   color: var(--pearl);
   background: var(--deep-ocean);
-  border: 1px solid rgba(198, 207, 217, 0.42);
-  box-shadow: 0 4px 12px rgba(3, 22, 54, 0.32);
+  border: 1px solid rgba(198, 207, 217, 0.45);
+  box-shadow: 0 4px 12px rgba(3, 22, 54, 0.34);
 }
 
-/* 2 nút ngọc icon nhỏ quanh avatar */
+/* Chỉ 1 nút mở rộng ảnh gọn gàng ở góc trên phải, không đè chữ 38F */
 .avatar-jewel {
   position: absolute;
-  z-index: 3;
-  width: 34px;
-  height: 34px;
+  top: 2px;
+  right: -10px;
+  z-index: 4;
+  width: 32px;
+  height: 32px;
   border-radius: 50%;
   display: inline-flex;
   align-items: center;
@@ -333,29 +514,19 @@ body[data-aura="ocean"] .gate-backdrop-silk {
   background: var(--bg-elevated);
   color: var(--text-primary);
   border: 1px solid var(--border-silver);
-  box-shadow: 0 6px 16px -4px rgba(5, 39, 94, 0.26);
+  box-shadow: 0 6px 16px -4px rgba(5, 39, 94, 0.28);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
   transition: transform 0.25s ease, background 0.25s ease, color 0.25s ease;
 }
 
 .avatar-jewel:hover {
-  transform: scale(1.1);
+  transform: scale(1.12);
   background: var(--ocean-blue);
   color: var(--pearl);
 }
 
-.avatar-jewel--top {
-  top: 4px;
-  right: -14px;
-}
-
-.avatar-jewel--bottom {
-  bottom: 18px;
-  right: -16px;
-}
-
-/* ---- TIÊU ĐỀ & TRÍCH DẪN ---- */
+/* ---- TIÊU ĐỀ ÁNH KIM NGỌC TRAI & TRÍCH DẪN ---- */
 .gate-ornament-role {
   margin: 0 0 6px;
   font-size: 0.8rem;
@@ -366,10 +537,30 @@ body[data-aura="ocean"] .gate-backdrop-silk {
 .gate-title {
   margin: 0;
   font-family: var(--font-display);
-  font-size: clamp(2.65rem, 6vw, 3.85rem);
+  font-size: clamp(2.65rem, 6vw, 3.9rem);
   font-weight: 700;
-  line-height: 1.06;
+  line-height: 1.08;
   letter-spacing: 0.015em;
+  background: linear-gradient(120deg, var(--text-primary) 20%, var(--ocean-blue-bright) 50%, var(--text-primary) 80%);
+  background-size: 220% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: pearlShimmer 7s linear infinite;
+  cursor: pointer;
+}
+
+[data-theme="dark"] .gate-title {
+  background: linear-gradient(120deg, #FAF6F0 18%, #9BC4E6 50%, #FAF6F0 82%);
+  background-size: 220% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+@keyframes pearlShimmer {
+  0% { background-position: 0% center; }
+  100% { background-position: 220% center; }
 }
 
 .gate-subtitle {
@@ -390,7 +581,7 @@ body[data-aura="ocean"] .gate-backdrop-silk {
   color: var(--text-secondary);
 }
 
-/* ---- 2 CỔNG CHỌN TUYẾN LỤA KÍNH (DESIGN MỚI) ---- */
+/* ---- 2 CỔNG CHỌN TUYẾN LỤA KÍNH 3D TƯƠNG TÁC ---- */
 .gate-routes {
   width: 100%;
   display: grid;
@@ -400,21 +591,44 @@ body[data-aura="ocean"] .gate-backdrop-silk {
 }
 
 .route-portal {
+  --mx: 50%;
+  --my: 50%;
+  --rx: 0deg;
+  --ry: 0deg;
   position: relative;
   border-radius: 22px;
   overflow: hidden;
   text-align: left;
   border: 1px solid var(--border-silver);
   box-shadow: var(--shadow-card);
-  transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.38s ease, border-color 0.38s ease;
+  transform: perspective(900px) rotateX(var(--rx)) rotateY(var(--ry));
+  transition: transform 0.22s ease-out, box-shadow 0.35s ease, border-color 0.35s ease;
   will-change: transform;
 }
 
 .route-portal:hover {
-  transform: translateY(-4px);
+  box-shadow: 0 24px 52px -18px rgba(5, 39, 94, 0.45);
 }
 
-/* Ánh lụa di chuyển chéo qua thẻ khi hover */
+/* Đốm sáng theo đúng tọa độ chuột trên mặt kính */
+.portal-spotlight {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    260px circle at var(--mx) var(--my),
+    rgba(255, 255, 255, 0.28),
+    transparent 65%
+  );
+  opacity: 0;
+  transition: opacity 0.3s ease;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.route-portal:hover .portal-spotlight {
+  opacity: 1;
+}
+
 .portal-sheen {
   position: absolute;
   inset: 0;
@@ -429,26 +643,43 @@ body[data-aura="ocean"] .gate-backdrop-silk {
   transform: translateX(110%);
 }
 
-/* Tuyến 1: Ngọc Trai & Đại Dương Sáng */
+/* Vòng sóng bung bên trong thẻ khi chạm */
+.portal-ripple {
+  position: absolute;
+  width: 24px;
+  height: 24px;
+  margin-left: -12px;
+  margin-top: -12px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(250, 246, 240, 0.55) 0%, rgba(198, 207, 217, 0.12) 60%, transparent 72%);
+  pointer-events: none;
+  z-index: 2;
+  animation: portalRippleOut 0.65s ease-out forwards;
+}
+
+@keyframes portalRippleOut {
+  from { transform: scale(0.5); opacity: 0.9; }
+  to { transform: scale(18); opacity: 0; }
+}
+
 .route-portal--pearl {
   background:
     radial-gradient(circle at 88% 14%, rgba(10, 89, 147, 0.14), transparent 52%),
-    linear-gradient(155deg, rgba(255, 253, 249, 0.9) 0%, rgba(243, 236, 226, 0.78) 65%, rgba(226, 231, 238, 0.72) 100%);
+    linear-gradient(155deg, rgba(255, 253, 249, 0.92) 0%, rgba(243, 236, 226, 0.8) 65%, rgba(226, 231, 238, 0.75) 100%);
   color: #05275E;
 }
 
 [data-theme="dark"] .route-portal--pearl {
   background:
-    radial-gradient(circle at 88% 14%, rgba(198, 207, 217, 0.16), transparent 52%),
+    radial-gradient(circle at 88% 14%, rgba(198, 207, 217, 0.18), transparent 52%),
     linear-gradient(155deg, rgba(243, 236, 226, 0.94) 0%, rgba(226, 231, 238, 0.88) 100%);
   color: #05275E;
   border-color: rgba(250, 246, 240, 0.45);
 }
 
-/* Tuyến 2: Biển Đêm Thẳm & Bạc Lạnh */
 .route-portal--ocean {
   background:
-    radial-gradient(circle at 14% 12%, rgba(22, 114, 182, 0.38), transparent 54%),
+    radial-gradient(circle at 14% 12%, rgba(22, 114, 182, 0.4), transparent 54%),
     linear-gradient(150deg, #05275E 0%, #093B77 56%, #0A5993 100%);
   color: #FAF6F0;
   border-color: rgba(198, 207, 217, 0.34);
@@ -524,10 +755,9 @@ body[data-aura="ocean"] .gate-backdrop-silk {
 }
 
 .route-portal:hover .portal-arrow {
-  transform: translateX(5px);
+  transform: translateX(6px);
 }
 
-/* Nút AI Studio nằm gọn góc phải dưới của từng thẻ */
 .portal-ai-chip {
   position: absolute;
   right: 16px;
@@ -539,7 +769,7 @@ body[data-aura="ocean"] .gate-backdrop-silk {
   font-weight: 500;
   letter-spacing: 0.03em;
   border: 1px solid currentColor;
-  opacity: 0.68;
+  opacity: 0.7;
   transition: opacity 0.2s ease, transform 0.2s ease;
 }
 
@@ -631,9 +861,14 @@ body[data-aura="ocean"] .gate-backdrop-silk {
     height: 112px;
   }
 
-  .avatar-orbit {
-    width: 128px;
-    height: 128px;
+  .avatar-orbit--outer {
+    width: 138px;
+    height: 138px;
+  }
+
+  .avatar-orbit--inner {
+    width: 125px;
+    height: 125px;
   }
 
   .br-desktop {
