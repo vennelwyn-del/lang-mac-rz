@@ -29,10 +29,17 @@
     var icon = document.getElementById('themeToggleIcon');
     var text = document.getElementById('themeToggleText');
     var btn = document.getElementById('themeToggleBtn');
+    var drawerLabel = document.getElementById('drawerThemeLabel');
 
     if (icon) icon.textContent = safeTheme === 'dark' ? '☀' : '☾';
     if (text) text.textContent = safeTheme === 'dark' ? 'Chế độ Sáng' : 'Chế độ Tối';
     if (btn) btn.setAttribute('aria-pressed', String(safeTheme === 'dark'));
+    if (drawerLabel) {
+      drawerLabel.textContent =
+        safeTheme === 'dark'
+          ? '☀ Chuyển sang Giao diện Sáng'
+          : '☾ Chuyển sang Giao diện Tối';
+    }
 
     if (persist) {
       try {
@@ -49,8 +56,12 @@
 
   document.addEventListener('DOMContentLoaded', function () {
     applyTheme(getPreferredTheme(), false);
+
     var mainBtn = document.getElementById('themeToggleBtn');
+    var drawerBtn = document.getElementById('drawerThemeBtn');
+
     if (mainBtn) mainBtn.addEventListener('click', toggleTheme);
+    if (drawerBtn) drawerBtn.addEventListener('click', toggleTheme);
   });
 
   window.ThemeManager = {
