@@ -32,9 +32,25 @@
 </head>
 <body>
 
-  <!-- Lớp Video nền + Sương biển + Canvas lưới sóng giao thoa toàn màn hình -->
+  <!-- Bộ lọc SVG nhiễu sóng chất lỏng (Liquid Water Turbulence) -->
+  <svg class="svg-defs" aria-hidden="true">
+    <defs>
+      <filter id="liquidWaveFilter" x="-15%" y="-15%" width="130%" height="130%">
+        <feTurbulence id="liquidTurb" type="fractalNoise" baseFrequency="0.022 0.055" numOctaves="2" seed="7" result="noise" />
+        <feDisplacementMap id="liquidDispMap" in="SourceGraphic" in2="noise" scale="0" xChannelSelector="R" yChannelSelector="G" />
+      </filter>
+    </defs>
+  </svg>
+
+  <!-- Lớp Video nền + Tia sáng mặt nước + Sương biển + Canvas giao thoa sóng -->
   <div class="gate-backdrop" aria-hidden="true">
     <div class="gate-backdrop-silk"></div>
+    <div class="caustic-rays">
+      <span class="caustic-ray ray-1"></span>
+      <span class="caustic-ray ray-2"></span>
+      <span class="caustic-ray ray-3"></span>
+      <span class="caustic-ray ray-4"></span>
+    </div>
     <img id="gateBackdropImg" class="gate-backdrop-img is-hidden" alt="" />
     <video
       id="gateBgVideo"
@@ -50,8 +66,10 @@
     <canvas id="oceanCanvas" class="ocean-canvas"></canvas>
   </div>
 
-  <!-- Lớp tạo vòng nhiễu sóng quang học khi chạm / click -->
-  <div id="rippleLayer" class="ripple-layer" aria-hidden="true"></div>
+  <!-- Lớp nhiễu sóng quang học & tia quét ngang khi chạm -->
+  <div id="rippleLayer" class="ripple-layer" aria-hidden="true">
+    <span id="waveScanLine" class="wave-scan-line"></span>
+  </div>
 
   <!-- Con trỏ ánh sáng ngọc trai trên PC/Laptop -->
   <div id="pearlCursor" class="pearl-cursor" aria-hidden="true"></div>
@@ -158,17 +176,25 @@
   <main class="gate-stage">
     <section class="gate-center" id="gateCenter" aria-labelledby="gateTitle">
 
-      <button type="button" id="crestPulseBtn" class="gate-location-badge" title="Chạm để tạo sóng">
+      <button type="button" id="crestPulseBtn" class="gate-location-badge anim-enter anim-d1" title="Chạm để tạo sóng">
         <span>凌漠</span>
         <span class="badge-dot" aria-hidden="true"></span>
         <span>上海陆家嘴</span>
       </button>
 
-      <!-- Khung chân dung sạch cân đối (1 nút ngọc ảnh gọn góc trên, bấm ảnh để xem lớn) -->
-      <div class="gate-avatar-stage" id="avatarStage">
+      <!-- Khung chân dung chuyển động đa vòng quỹ đạo + hạt ngọc + sóng sonar -->
+      <div class="gate-avatar-stage anim-enter anim-d2" id="avatarStage">
+        <span class="avatar-sonar" aria-hidden="true"></span>
+        <span class="avatar-sonar avatar-sonar--delay" aria-hidden="true"></span>
         <span class="avatar-pulse-halo" aria-hidden="true"></span>
-        <span class="avatar-orbit avatar-orbit--outer" aria-hidden="true"></span>
-        <span class="avatar-orbit avatar-orbit--inner" aria-hidden="true"></span>
+
+        <span class="avatar-orbit avatar-orbit--outer" aria-hidden="true">
+          <i class="orbit-pearl orbit-pearl--1"></i>
+        </span>
+        <span class="avatar-orbit avatar-orbit--mid" aria-hidden="true"></span>
+        <span class="avatar-orbit avatar-orbit--inner" aria-hidden="true">
+          <i class="orbit-pearl orbit-pearl--2"></i>
+        </span>
 
         <button
           type="button"
@@ -176,7 +202,7 @@
           class="gate-avatar-wrap"
           title="Xem ảnh chân dung"
           aria-label="Xem chân dung Lăng Mạc">
-          <span class="gate-avatar-ring">
+          <span class="gate-avatar-ring" id="avatarLiquidTarget">
             <img id="gatePortraitImg" class="gate-avatar-img is-hidden" alt="Lăng Mạc" />
             <span id="gatePortraitPlaceholder" class="gate-avatar-fallback">
               <span class="fallback-hanzi">凌</span>
@@ -197,23 +223,29 @@
         </button>
       </div>
 
-      <p class="gate-ornament-role">✦ Thượng Hải · Tập Đoàn Lăng Thị · Phó Tổng Giám Đốc ✦</p>
+      <p class="gate-ornament-role anim-enter anim-d3">✦ Thượng Hải · Tập Đoàn Lăng Thị · Phó Tổng Giám Đốc ✦</p>
 
-      <h1 id="gateTitle" class="gate-title" data-text="Lăng Mạc">Lăng Mạc</h1>
+      <h1 id="gateTitle" class="gate-title anim-enter anim-d3" aria-label="Lăng Mạc">Lăng Mạc</h1>
 
-      <p class="gate-subtitle">Líng Mò · Chọn tuyến hồ sơ</p>
+      <p class="gate-subtitle anim-enter anim-d4">Líng Mò · Chọn tuyến hồ sơ</p>
 
-      <blockquote class="gate-quote">
+      <blockquote class="gate-quote anim-enter anim-d4">
         “Sau lớp kính nửa viền mỏng và hương tuyết tùng lạnh,<br class="br-desktop" />
         là khoảng lặng sâu thẳm hơn cả mặt nước sông Hoàng Phố lúc về đêm.”
       </blockquote>
 
-      <!-- 2 CỔNG CHỌN TUYẾN LỤA KÍNH 3D TƯƠNG TÁC -->
-      <div class="gate-routes" role="navigation" aria-label="Chọn tuyến trải nghiệm">
+      <!-- 2 CỔNG CHỌN TUYẾN CÓ VIỀN CHẠY SÁNG, SÓNG SVG & NGHIÊNG 3D -->
+      <div class="gate-routes anim-enter anim-d5" role="navigation" aria-label="Chọn tuyến trải nghiệm">
 
         <article class="route-portal route-portal--pearl" data-route-aura="pearl">
+          <span class="portal-border-glow" aria-hidden="true"></span>
           <span class="portal-spotlight" aria-hidden="true"></span>
           <span class="portal-sheen" aria-hidden="true"></span>
+          <svg class="portal-wave-svg" viewBox="0 0 400 48" preserveAspectRatio="none" aria-hidden="true">
+            <path class="wave-path-1" d="M0 24 Q 50 10, 100 24 T 200 24 T 300 24 T 400 24 L 400 48 L 0 48 Z" />
+            <path class="wave-path-2" d="M0 30 Q 50 18, 100 30 T 200 30 T 300 30 T 400 30 L 400 48 L 0 48 Z" />
+          </svg>
+
           <a href="tuyen-co-dinh.html" class="route-portal-link" data-transition-link>
             <div class="portal-top">
               <span class="portal-num">壹</span>
@@ -233,8 +265,14 @@
         </article>
 
         <article class="route-portal route-portal--ocean" data-route-aura="ocean">
+          <span class="portal-border-glow" aria-hidden="true"></span>
           <span class="portal-spotlight" aria-hidden="true"></span>
           <span class="portal-sheen" aria-hidden="true"></span>
+          <svg class="portal-wave-svg" viewBox="0 0 400 48" preserveAspectRatio="none" aria-hidden="true">
+            <path class="wave-path-1" d="M0 24 Q 50 10, 100 24 T 200 24 T 300 24 T 400 24 L 400 48 L 0 48 Z" />
+            <path class="wave-path-2" d="M0 30 Q 50 18, 100 30 T 200 30 T 300 30 T 400 30 L 400 48 L 0 48 Z" />
+          </svg>
+
           <a href="tuyen-tu-do.html" class="route-portal-link" data-transition-link>
             <div class="portal-top">
               <span class="portal-num">贰</span>
@@ -255,8 +293,8 @@
 
       </div>
 
-      <!-- Dải tương tác gọn: Bật nhạc nền & Google AI Studio -->
-      <div class="gate-footer-bar">
+      <!-- Dải tương tác gọn -->
+      <div class="gate-footer-bar anim-enter anim-d6">
         <button type="button" id="gateStartMusicBtn" class="ambient-pill">
           <span class="eq-bars eq-bars--sm" id="heroEqBars" aria-hidden="true">
             <i></i><i></i><i></i>
@@ -270,7 +308,7 @@
         </a>
       </div>
 
-      <div class="gate-palette-mini" aria-label="Sắc độ chủ đạo">
+      <div class="gate-palette-mini anim-enter anim-d6" aria-label="Sắc độ chủ đạo">
         <span class="mini-dot mini-dot--deep" title="Deep Ocean #05275E"></span>
         <span class="mini-dot mini-dot--blue" title="Ocean Blue #0A5993"></span>
         <span class="mini-dot mini-dot--pearl" title="Pearl Pearlescent"></span>

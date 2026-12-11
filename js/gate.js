@@ -1,8 +1,10 @@
 /* ==========================================================================
-   GATE APP: NHIỄU SÓNG CHẠM, NGHIÊNG 3D THẺ TUYẾN, CON TRỎ NGỌC TRAI & LINK
+   GATE APP: TÁCH CHỮ GỢN SÓNG, LỌC CHẤT LỎNG SVG, TIA QUÉT & NGHIÊNG 3D
    ========================================================================== */
 
 (function () {
+  var liquidAnimId = null;
+
   function syncScrollLock() {
     var lightboxModal = document.getElementById('lightboxModal');
     var anyOpen = Boolean(lightboxModal && !lightboxModal.hidden);
@@ -27,13 +29,35 @@
     }, 2800);
   }
 
-  // Tạo vòng nhiễu sóng quang học lan ra tại đúng tọa độ chạm/click
-  function spawnOpticalShockwave(x, y, withEcho) {
+  // Tách từng chữ cái của "Lăng Mạc" để chạy sóng mượt mà
+  function splitTitleLetters() {
+    var titleEl = document.getElementById('gateTitle');
+    if (!titleEl) return;
+    var text = titleEl.textContent.trim();
+    titleEl.textContent = '';
+
+    for (var i = 0; i < text.length; i++) {
+      var ch = text[i];
+      var span = document.createElement('span');
+      if (ch === ' ') {
+        span.className = 'title-space';
+        span.innerHTML = '&nbsp;';
+      } else {
+        span.className = 'title-char';
+        span.textContent = ch;
+        span.style.setProperty('--char-i', i);
+      }
+      titleEl.appendChild(span);
+    }
+  }
+
+  // Tạo vòng nhiễu sóng + tia quét ngang quang học tại đúng điểm chạm
+  function spawnOpticalShockwave(x, y, withEcho, isThemeWave) {
     var layer = document.getElementById('rippleLayer');
     if (!layer) return;
 
     var ring = document.createElement('span');
-    ring.className = 'touch-shockwave';
+    ring.className = 'touch-shockwave' + (isThemeWave ? ' touch-shockwave--theme' : '');
     ring.style.left = x + 'px';
     ring.style.top = y + 'px';
     layer.appendChild(ring);
@@ -46,19 +70,60 @@
       layer.appendChild(echo);
       setTimeout(function () {
         if (echo.parentNode) echo.parentNode.removeChild(echo);
-      }, 1250);
+      }, 1300);
+    }
+
+    var scan = document.getElementById('waveScanLine');
+    if (scan) {
+      scan.style.setProperty('--scan-y', Math.max(0, y - 35) + 'px');
+      scan.classList.remove('is-scanning');
+      void scan.offsetWidth;
+      scan.classList.add('is-scanning');
     }
 
     setTimeout(function () {
       if (ring.parentNode) ring.parentNode.removeChild(ring);
-    }, 950);
+    }, 1000);
   }
 
-  // Hiệu ứng rung pha nhiễu sóng ngắn trên phần tử được chạm
+  // Gợn sóng biến dạng chất lỏng SVG trực tiếp trên vòng chân dung
+  function triggerLiquidAvatarRipple() {
+    var target = document.getElementById('avatarLiquidTarget');
+    var disp = document.getElementById('liquidDispMap');
+    var turb = document.getElementById('liquidTurb');
+    if (!target || !disp || !turb) return;
+
+    if (liquidAnimId) window.cancelAnimationFrame(liquidAnimId);
+    target.style.filter = 'url(#liquidWaveFilter)';
+
+    var start = performance.now();
+    var duration = 560;
+
+    function step(now) {
+      var t = Math.min(1, (now - start) / duration);
+      var env = Math.sin(t * Math.PI);
+      var scaleVal = env * 22;
+      var freq = 0.02 + t * 0.03;
+
+      disp.setAttribute('scale', scaleVal.toFixed(1));
+      turb.setAttribute('baseFrequency', freq.toFixed(3) + ' 0.065');
+
+      if (t < 1) {
+        liquidAnimId = window.requestAnimationFrame(step);
+      } else {
+        disp.setAttribute('scale', '0');
+        target.style.filter = '';
+        liquidAnimId = null;
+      }
+    }
+
+    liquidAnimId = window.requestAnimationFrame(step);
+  }
+
   function triggerWaveGlitch(el) {
     if (!el) return;
     el.classList.remove('is-wave-glitched');
-    void el.offsetWidth; // Force reflow để chạy lại animation
+    void el.offsetWidth;
     el.classList.add('is-wave-glitched');
   }
 
@@ -100,7 +165,6 @@
     };
   }
 
-  // Con trỏ ánh sáng ngọc trai mượt trên PC/Laptop
   function initPearlCursor() {
     var cursor = document.getElementById('pearlCursor');
     if (!cursor) return;
@@ -134,21 +198,12 @@
       cursor.classList.toggle('is-hovering', Boolean(hoverInteractive));
     });
 
-    document.addEventListener('pointerdown', function () {
-      cursor.classList.add('is-pressing');
-    });
-
-    document.addEventListener('pointerup', function () {
-      cursor.classList.remove('is-pressing');
-    });
-
     document.addEventListener('mouseleave', function () {
       cursor.classList.remove('is-visible');
       active = false;
     });
   }
 
-  // Nghiêng 3D + Spotlight + Gợn sóng bên trong 2 Cổng Tuyến
   function bindPortalInteractions() {
     var isFinePointer = window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches;
     var portals = document.querySelectorAll('.route-portal');
@@ -166,13 +221,13 @@
           var rect = card.getBoundingClientRect();
           var x = e.clientX - rect.left;
           var y = e.clientY - rect.top;
-          var px = (x / rect.width) - 0.5;
-          var py = (y / rect.height) - 0.5;
+          var px = x / rect.width - 0.5;
+          var py = y / rect.height - 0.5;
 
           card.style.setProperty('--mx', x.toFixed(1) + 'px');
           card.style.setProperty('--my', y.toFixed(1) + 'px');
-          card.style.setProperty('--rx', (-py * 6).toFixed(2) + 'deg');
-          card.style.setProperty('--ry', (px * 7).toFixed(2) + 'deg');
+          card.style.setProperty('--rx', (-py * 7).toFixed(2) + 'deg');
+          card.style.setProperty('--ry', (px * 8).toFixed(2) + 'deg');
         });
       }
 
@@ -191,11 +246,10 @@
         card.appendChild(ripple);
         setTimeout(function () {
           if (ripple.parentNode) ripple.parentNode.removeChild(ripple);
-        }, 680);
+        }, 700);
       });
     });
 
-    // Chuyển trang mượt bằng màn sương đại dương
     var curtain = document.getElementById('pageTransitionCurtain');
     document.querySelectorAll('[data-transition-link]').forEach(function (link) {
       link.addEventListener('click', function (e) {
@@ -203,7 +257,7 @@
         var href = link.getAttribute('href');
         if (!href || !curtain) return;
         e.preventDefault();
-        spawnOpticalShockwave(e.clientX || window.innerWidth / 2, e.clientY || window.innerHeight / 2, true);
+        spawnOpticalShockwave(e.clientX || window.innerWidth / 2, e.clientY || window.innerHeight / 2, true, false);
         curtain.classList.add('is-active');
         setTimeout(function () {
           window.location.href = href;
@@ -223,17 +277,20 @@
     var gateTitle = document.getElementById('gateTitle');
     var crestBtn = document.getElementById('crestPulseBtn');
     var avatarStage = document.getElementById('avatarStage');
+    var themeBtn = document.getElementById('themeToggleBtn');
 
-    // Mọi cú chạm/click trên trang đều tạo vòng nhiễu sóng quang học
     document.addEventListener('pointerdown', function (e) {
       if (e.target.closest('#radioPopover, #lightboxModal')) return;
-      spawnOpticalShockwave(e.clientX, e.clientY, true);
+      spawnOpticalShockwave(e.clientX, e.clientY, true, false);
     });
 
     if (crestBtn) {
       crestBtn.addEventListener('click', function () {
+        triggerLiquidAvatarRipple();
         triggerWaveGlitch(gateTitle);
-        triggerWaveGlitch(avatarStage);
+        gateTitle.classList.remove('is-char-waving');
+        void gateTitle.offsetWidth;
+        gateTitle.classList.add('is-char-waving');
         if (window.AmbientCanvas) {
           var rect = crestBtn.getBoundingClientRect();
           window.AmbientCanvas.pulse(rect.left + rect.width / 2, rect.top + rect.height / 2);
@@ -244,6 +301,9 @@
     if (gateTitle) {
       gateTitle.addEventListener('click', function () {
         triggerWaveGlitch(gateTitle);
+        gateTitle.classList.remove('is-char-waving');
+        void gateTitle.offsetWidth;
+        gateTitle.classList.add('is-char-waving');
         if (window.AmbientCanvas) {
           var r = gateTitle.getBoundingClientRect();
           window.AmbientCanvas.pulse(r.left + r.width / 2, r.top + r.height / 2);
@@ -251,25 +311,32 @@
       });
     }
 
-    if (musicBtn) {
-      musicBtn.addEventListener('click', function () {
-        if (window.RadioManager) {
-          window.RadioManager.togglePlay();
-        }
+    if (themeBtn) {
+      themeBtn.addEventListener('click', function (e) {
+        var r = themeBtn.getBoundingClientRect();
+        spawnOpticalShockwave(r.left + r.width / 2, r.top + r.height / 2, true, true);
+        if (window.AmbientCanvas) window.AmbientCanvas.pulse(r.left + r.width / 2, r.top + r.height / 2);
       });
     }
 
-    // Đồng bộ nhịp hào quang Avatar khi Radio đang phát
+    if (musicBtn) {
+      musicBtn.addEventListener('click', function () {
+        if (window.RadioManager) window.RadioManager.togglePlay();
+      });
+    }
+
     document.addEventListener('lm:radio-play', function () {
       document.body.classList.add('is-music-active');
     });
 
     if (avatarBtn) {
+      avatarBtn.addEventListener('mouseenter', triggerLiquidAvatarRipple);
       avatarBtn.addEventListener('click', function () {
+        triggerLiquidAvatarRipple();
         triggerWaveGlitch(avatarStage);
         setTimeout(function () {
           if (window.MediaManager) window.MediaManager.openLightbox('gatePortrait');
-        }, 160);
+        }, 260);
       });
     }
 
@@ -281,19 +348,20 @@
   }
 
   document.addEventListener('DOMContentLoaded', function () {
+    splitTitleLetters();
     hydrateLinks();
     hydrateAvatar();
     initPearlCursor();
     bindPortalInteractions();
     bindGateActions();
 
-    // Quan sát trạng thái nút nhạc để đồng bộ class nhịp thở nhạc nền
     var radioBtn = document.getElementById('radioPlayBtn');
     if (radioBtn) {
       radioBtn.addEventListener('click', function () {
         setTimeout(function () {
-          var isPlaying = document.getElementById('radioToggleBtn')?.classList.contains('is-playing');
-          document.body.classList.toggle('is-music-active', Boolean(isPlaying));
+          var toggleEl = document.getElementById('radioToggleBtn');
+          var isPlaying = toggleEl ? toggleEl.classList.contains('is-playing') : false;
+          document.body.classList.toggle('is-music-active', isPlaying);
         }, 60);
       });
     }
