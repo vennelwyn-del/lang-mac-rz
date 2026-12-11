@@ -1,9 +1,12 @@
 /* ==========================================================================
-   ROUTE ENGINE: TƯƠNG TÁC HỒ SƠ, TAB ĐỊA ĐIỂM/THÓI QUEN, GỢI Ý THÂN PHẬN & COPY
+   ROUTE ENGINE: MEDIA SLOTS, 3D TILT, SCENT MIX, VOICE SAMPLES, WECHAT & BUILDER
    ========================================================================== */
 
 (function () {
   var isFreeRoute = document.body.classList.contains('route-page--free');
+  var currentVoiceAudio = null;
+  var activeVoiceBtn = null;
+  var wechatTimers = [];
 
   var HABIT_DATA = {
     glasses: {
@@ -39,26 +42,75 @@
     }
   };
 
+  var SCENT_DATA = {
+    blend: {
+      label: 'Tuyết tùng lạnh · Bạc hà đắng',
+      width: '82%',
+      note: 'Hương gỗ trầm lắng pha vị bạc hà thanh mát, sắc lạnh nhưng sạch sẽ, chỉ thoang thoảng khi đứng đủ gần.'
+    },
+    cedar: {
+      label: 'Nốt chủ đạo · Gỗ tuyết tùng lạnh',
+      width: '68%',
+      note: 'Tầng hương gỗ khô lạnh bám trên cổ áo sơ mi phẳng phiu, tạo cảm giác xa cách và kiềm chế.'
+    },
+    mint: {
+      label: 'Nốt mở đầu · Bạc hà đắng thanh khiết',
+      width: '44%',
+      note: 'Vị mát lạnh hơi nhẫn đắng lướt qua rất nhanh khi hắn vừa bước từ ngoài trời mưa vào phòng.'
+    }
+  };
+
   var LOCATION_DATA = {
     office: {
       badge: 'LỤC GIA CHỦY · NƠI LÀM VIỆC',
       title: 'Văn Phòng Phó Tổng Giám Đốc — Tầng 38',
-      desc: 'Không gian cách âm hoàn toàn với lớp kính sát trần nhìn ra khu trung tâm tài chính Thượng Hải. Chỉ trợ lý riêng, thành viên Hội đồng quản trị hoặc người có hẹn trước mới bước qua cánh cửa này.'
+      desc: 'Không gian cách âm hoàn toàn với lớp kính sát trần nhìn ra khu trung tâm tài chính Thượng Hải. Chỉ trợ lý riêng, thành viên Hội đồng quản trị hoặc người có hẹn trước mới bước qua cánh cửa này.',
+      hanzi: '三十八层 · 凌氏',
+      keys: ['locOffice', 'office']
     },
     mansion: {
       badge: 'PHÁP TÔ GIỚI CŨ · GIA TỘC',
       title: 'Dinh Thự Chính Nhà Họ Lăng',
-      desc: 'Khu biệt thự cổ kín cổng cao tường nằm giữa rặng cây yên tĩnh. Kiến trúc sang trọng nhưng nặng nề gia quy, đặc biệt là không khí tĩnh lặng trên bàn ăn lớn mỗi buổi tối.'
+      desc: 'Khu biệt thự cổ kín cổng cao tường nằm giữa rặng cây yên tĩnh. Kiến trúc sang trọng nhưng nặng nề gia quy, đặc biệt là không khí tĩnh lặng trên bàn ăn lớn mỗi buổi tối.',
+      hanzi: '法租界 · 老宅',
+      keys: ['locMansion', 'mansion']
     },
     penthouse: {
       badge: 'TẦNG 42 · KHÔNG GIAN RIÊNG',
       title: 'Căn Hộ Penthouse Tại Lục Gia Chủy',
-      desc: 'Nơi ở riêng biệt hoàn toàn với gia tộc họ Lăng, mang tông màu sáng lạnh tối giản với khung cửa kính nhìn thẳng xuống mặt sông Hoàng Phố về đêm.'
+      desc: 'Nơi ở riêng biệt hoàn toàn với gia tộc họ Lăng, mang tông màu sáng lạnh tối giản với khung cửa kính nhìn thẳng xuống mặt sông Hoàng Phố về đêm.',
+      hanzi: '陆家嘴 · 私宅',
+      keys: ['locPenthouse', 'penthouse']
     },
     port: {
       badge: 'DỰ ÁN TRỌNG ĐIỂM · 12 TỶ NDT',
       title: 'Khu Phức Hợp Cảng Đông & Bến Thượng Hải',
-      desc: 'Công trình chủ lực do Lăng Mạc trực tiếp phụ trách, thường gắn liền với những buổi thị sát dưới cơn mưa phùn cuối thu đầu đông của Thượng Hải.'
+      desc: 'Công trình chủ lực do Lăng Mạc trực tiếp phụ trách, thường gắn liền với những buổi thị sát dưới cơn mưa phùn cuối thu đầu đông của Thượng Hải.',
+      hanzi: '东港 · 外滩',
+      keys: ['locPort', 'port']
+    }
+  };
+
+  var WECHAT_SCENARIOS = {
+    dinner: {
+      user: 'Tối nay anh có về dinh thự ăn cơm tối không?',
+      reply: 'Bảy giờ tôi có cuộc họp với bên thi công Cảng Đông. Không cần chờ cơm.',
+      seenOnly: false
+    },
+    flirt: {
+      user: 'Trời lạnh quá đi mất, anh về sớm mua giúp em cốc trà sữa nóng nhé (つ﹏⊂)',
+      reply: '',
+      seenOnly: true
+    },
+    work: {
+      user: 'Bản đối chiếu ngân sách hạng mục số ba ở Cảng Đông bị lệch số liệu.',
+      reply: 'Gửi bản đánh dấu sang hộp thư của tôi. Mười phút nữa lên tầng ba mươi tám.',
+      seenOnly: false
+    },
+    rain: {
+      user: 'Ngoài Bến Thượng Hải đang mưa rất lớn, đường kẹt xe rồi.',
+      reply: 'Đứng chờ ở sảnh tầng trệt. Xe của Hứa Trạch sẽ ghé qua đón cậu.',
+      seenOnly: false
     }
   };
 
@@ -108,17 +160,211 @@
     }, 2800);
   }
 
-  function spawnShockwave(x, y) {
+  function spawnShockwave(x, y, withEcho) {
     var layer = document.getElementById('rippleLayer');
     if (!layer) return;
+
     var ring = document.createElement('span');
     ring.className = 'touch-shockwave';
     ring.style.left = x + 'px';
     ring.style.top = y + 'px';
     layer.appendChild(ring);
+
+    if (withEcho) {
+      var echo = document.createElement('span');
+      echo.className = 'touch-shockwave touch-shockwave--echo';
+      echo.style.left = x + 'px';
+      echo.style.top = y + 'px';
+      layer.appendChild(echo);
+      setTimeout(function () {
+        if (echo.parentNode) echo.parentNode.removeChild(echo);
+      }, 1200);
+    }
+
+    var scan = document.getElementById('waveScanLine');
+    if (scan) {
+      scan.style.setProperty('--scan-y', Math.max(0, y - 30) + 'px');
+      scan.classList.remove('is-scanning');
+      void scan.offsetWidth;
+      scan.classList.add('is-scanning');
+    }
+
     setTimeout(function () {
       if (ring.parentNode) ring.parentNode.removeChild(ring);
-    }, 880);
+    }, 920);
+  }
+
+  // Tìm ảnh linh hoạt trong window.SITE_CONFIG.images (hỗ trợ cả khóa phẳng lẫn lồng nhau)
+  function resolveImageUrl(keys) {
+    var imgs = (window.SITE_CONFIG && window.SITE_CONFIG.images) || {};
+    var list = Array.isArray(keys) ? keys : [keys];
+
+    for (var i = 0; i < list.length; i++) {
+      var k = list[i];
+      if (!k) continue;
+      if (typeof imgs[k] === 'string' && imgs[k].trim()) return imgs[k].trim();
+      if (imgs.locations && typeof imgs.locations[k] === 'string' && imgs.locations[k].trim()) {
+        return imgs.locations[k].trim();
+      }
+      if (imgs.npcs && typeof imgs.npcs[k] === 'string' && imgs.npcs[k].trim()) {
+        return imgs.npcs[k].trim();
+      }
+    }
+    return '';
+  }
+
+  // Mở Lightbox trực tiếp cho bất kỳ khung ảnh nào (kể cả ảnh địa điểm / ngoại hình chưa nằm trong gallery[])
+  function openCustomLightbox(url, title, subtitle, fallbackConfigKey) {
+    if (!url) {
+      if (window.MediaManager && fallbackConfigKey) {
+        window.MediaManager.openLightbox(fallbackConfigKey);
+      } else {
+        showToast('Chưa gắn link ảnh — Bạn có thể thêm đường dẫn tại js/config.js.');
+      }
+      return;
+    }
+
+    var modal = document.getElementById('lightboxModal');
+    var content = document.getElementById('lightboxContent');
+    var titleEl = document.getElementById('lightboxTitle');
+    var subEl = document.getElementById('lightboxSub');
+    var counterEl = document.getElementById('lightboxCounter');
+    var prevBtn = document.getElementById('lightboxPrev');
+    var nextBtn = document.getElementById('lightboxNext');
+
+    if (!modal || !content) return;
+    content.innerHTML = '';
+
+    var img = document.createElement('img');
+    img.src = url;
+    img.alt = title || 'Tư liệu hình ảnh';
+    content.appendChild(img);
+
+    if (titleEl) titleEl.textContent = title || 'Lăng Mạc · Thượng Hải';
+    if (subEl) subEl.textContent = subtitle || 'TƯ LIỆU HÌNH ẢNH';
+    if (counterEl) counterEl.textContent = title || '';
+    if (prevBtn) prevBtn.style.display = 'none';
+    if (nextBtn) nextBtn.style.display = 'none';
+
+    modal.hidden = false;
+    syncScrollLock();
+  }
+
+  function bindSlotImage(imgEl, fallbackEl, url) {
+    if (!imgEl) return;
+    if (!url) {
+      imgEl.classList.add('is-hidden');
+      if (fallbackEl) fallbackEl.classList.remove('is-hidden');
+      return;
+    }
+    imgEl.src = url;
+    imgEl.onload = function () {
+      imgEl.classList.remove('is-hidden');
+      if (fallbackEl) fallbackEl.classList.add('is-hidden');
+    };
+    imgEl.onerror = function () {
+      imgEl.classList.add('is-hidden');
+      if (fallbackEl) fallbackEl.classList.remove('is-hidden');
+    };
+  }
+
+  function hydrateLinksAndMediaSlots() {
+    var cfg = window.SITE_CONFIG || {};
+    var links = cfg.links || {};
+
+    document.querySelectorAll('[data-config-link]').forEach(function (el) {
+      var key = el.getAttribute('data-config-link');
+      var url = links[key] ? String(links[key]).trim() : '';
+      if (url) {
+        el.setAttribute('href', url);
+        if (url.indexOf('http') === 0) {
+          el.setAttribute('target', '_blank');
+          el.setAttribute('rel', 'noopener noreferrer');
+        }
+      } else {
+        el.addEventListener('click', function (e) {
+          e.preventDefault();
+          showToast('Chưa gắn liên kết "' + key + '" — Bạn có thể thêm link tại js/config.js.');
+        });
+      }
+    });
+
+    // 1. Ảnh chân dung chính của tuyến
+    var heroKeys = isFreeRoute ? ['route2Banner', 'gatePortrait'] : ['route1Banner', 'gatePortrait'];
+    var heroUrl = resolveImageUrl(heroKeys);
+    var heroImg = document.getElementById('routePortraitImg');
+    var heroFallback = document.getElementById('routePortraitFallback');
+    bindSlotImage(heroImg, heroFallback, heroUrl);
+
+    var zoomHeroBtn = document.getElementById('routeZoomImgBtn');
+    if (zoomHeroBtn) {
+      zoomHeroBtn.addEventListener('click', function () {
+        openCustomLightbox(
+          heroUrl,
+          isFreeRoute ? 'Lăng Mạc · Tuyến 02 (User Tự Do)' : 'Lăng Mạc · Tuyến 01 (User Cố Định)',
+          'CHÂN DUNG NHÂN VẬT',
+          isFreeRoute ? 'route2Banner' : 'route1Banner'
+        );
+      });
+    }
+
+    // 2. Ảnh chi tiết ngoại hình nhân vật
+    var appUrl = resolveImageUrl(['charAppearance', 'appearance', 'appearanceDetail', 'gatePortrait']);
+    var appImg = document.getElementById('appearanceSlotImg');
+    var appFallback = document.getElementById('appearanceSlotFallback');
+    bindSlotImage(appImg, appFallback, appUrl);
+
+    var appZoomBtn = document.getElementById('appearanceZoomBtn');
+    if (appZoomBtn) {
+      appZoomBtn.addEventListener('click', function () {
+        openCustomLightbox(appUrl, 'Diện Mạo & Phong Cách Lăng Mạc', 'MINH HỌA NGOẠI HÌNH');
+      });
+    }
+
+    // 3. Ảnh địa điểm đầu tiên (Tầng 38)
+    updateLocationPanel('office');
+
+    // 4. Ảnh avatar các NPC
+    document.querySelectorAll('[data-npc-avatar]').forEach(function (box) {
+      var npcKey = box.getAttribute('data-npc-avatar');
+      var npcUrl = resolveImageUrl([npcKey, 'npc' + npcKey.charAt(0).toUpperCase() + npcKey.slice(1)]);
+      if (!npcUrl) return;
+      var img = document.createElement('img');
+      img.className = 'npc-avatar-img';
+      img.src = npcUrl;
+      img.alt = npcKey;
+      img.onload = function () {
+        box.innerHTML = '';
+        box.appendChild(img);
+      };
+    });
+  }
+
+  function updateLocationPanel(locKey) {
+    var item = LOCATION_DATA[locKey];
+    if (!item) return;
+
+    var badgeEl = document.getElementById('locBadge');
+    var titleEl = document.getElementById('locTitle');
+    var descEl = document.getElementById('locDesc');
+    var locImg = document.getElementById('locSlotImg');
+    var locFallback = document.getElementById('locSlotFallback');
+    var locFallbackHanzi = document.getElementById('locFallbackHanzi');
+    var locZoomBtn = document.getElementById('locZoomBtn');
+
+    if (badgeEl) badgeEl.textContent = item.badge;
+    if (titleEl) titleEl.textContent = item.title;
+    if (descEl) descEl.textContent = item.desc;
+    if (locFallbackHanzi) locFallbackHanzi.textContent = item.hanzi;
+
+    var url = resolveImageUrl(item.keys);
+    bindSlotImage(locImg, locFallback, url);
+
+    if (locZoomBtn) {
+      locZoomBtn.onclick = function () {
+        openCustomLightbox(url, item.title, item.badge);
+      };
+    }
   }
 
   function copyText(text, successMsg) {
@@ -150,51 +396,62 @@
     document.body.removeChild(ta);
   }
 
-  function hydrateLinksAndPortrait() {
-    var cfg = window.SITE_CONFIG || {};
-    var links = cfg.links || {};
-    var imgs = cfg.images || {};
+  function initPearlCursorAndTilt() {
+    var isFine = window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+    if (!isFine) return;
 
-    document.querySelectorAll('[data-config-link]').forEach(function (el) {
-      var key = el.getAttribute('data-config-link');
-      var url = links[key] ? String(links[key]).trim() : '';
-      if (url) {
-        el.setAttribute('href', url);
-        if (url.indexOf('http') === 0) {
-          el.setAttribute('target', '_blank');
-          el.setAttribute('rel', 'noopener noreferrer');
-        }
-      } else {
-        el.addEventListener('click', function (e) {
-          e.preventDefault();
-          showToast('Chưa gắn liên kết "' + key + '" — Bạn có thể thêm link tại js/config.js.');
-        });
+    var cursor = document.getElementById('pearlCursor');
+    if (cursor) {
+      var tx = -100;
+      var ty = -100;
+      var cx = -100;
+      var cy = -100;
+      var active = false;
+
+      function tick() {
+        cx += (tx - cx) * 0.22;
+        cy += (ty - cy) * 0.22;
+        cursor.style.transform = 'translate3d(' + cx.toFixed(1) + 'px, ' + cy.toFixed(1) + 'px, 0)';
+        window.requestAnimationFrame(tick);
       }
-    });
 
-    var preferredKey = isFreeRoute ? 'route2Banner' : 'route1Banner';
-    var url = imgs[preferredKey] || imgs.gatePortrait || '';
-    var imgEl = document.getElementById('routePortraitImg');
-    var fallbackEl = document.getElementById('routePortraitFallback');
+      document.addEventListener('pointermove', function (e) {
+        if (e.pointerType !== 'mouse') return;
+        tx = e.clientX;
+        ty = e.clientY;
+        if (!active) {
+          active = true;
+          cx = tx;
+          cy = ty;
+          cursor.classList.add('is-visible');
+          window.requestAnimationFrame(tick);
+        }
+        cursor.classList.toggle('is-hovering', Boolean(e.target.closest('a, button, input, textarea')));
+      });
 
-    if (imgEl && url) {
-      imgEl.src = url;
-      imgEl.onload = function () {
-        imgEl.classList.remove('is-hidden');
-        if (fallbackEl) fallbackEl.classList.add('is-hidden');
-      };
-      imgEl.onerror = function () {
-        imgEl.classList.add('is-hidden');
-        if (fallbackEl) fallbackEl.classList.remove('is-hidden');
-      };
+      document.addEventListener('mouseleave', function () {
+        cursor.classList.remove('is-visible');
+        active = false;
+      });
     }
 
-    var zoomBtn = document.getElementById('routeZoomImgBtn');
-    if (zoomBtn) {
-      zoomBtn.addEventListener('click', function () {
-        if (window.MediaManager) {
-          window.MediaManager.openLightbox(imgs[preferredKey] ? preferredKey : 'gatePortrait');
-        }
+    var heroCard = document.getElementById('heroCardFrame');
+    if (heroCard) {
+      heroCard.addEventListener('pointermove', function (e) {
+        var r = heroCard.getBoundingClientRect();
+        var x = e.clientX - r.left;
+        var y = e.clientY - r.top;
+        var px = x / r.width - 0.5;
+        var py = y / r.height - 0.5;
+        heroCard.style.setProperty('--mx', x.toFixed(1) + 'px');
+        heroCard.style.setProperty('--my', y.toFixed(1) + 'px');
+        heroCard.style.setProperty('--rx', (-py * 7).toFixed(2) + 'deg');
+        heroCard.style.setProperty('--ry', (px * 8).toFixed(2) + 'deg');
+      });
+
+      heroCard.addEventListener('pointerleave', function () {
+        heroCard.style.setProperty('--rx', '0deg');
+        heroCard.style.setProperty('--ry', '0deg');
       });
     }
   }
@@ -249,64 +506,65 @@
   }
 
   function initInteractiveTabs() {
+    // 1. Thói quen
     var habitBtns = document.querySelectorAll('.habit-tab');
     var habitBox = document.getElementById('habitDisplay');
     habitBtns.forEach(function (btn) {
       btn.addEventListener('click', function () {
-        var key = btn.getAttribute('data-habit');
-        var item = HABIT_DATA[key];
+        var item = HABIT_DATA[btn.getAttribute('data-habit')];
         if (!item || !habitBox) return;
-
         habitBtns.forEach(function (b) {
           b.classList.remove('is-active');
           b.setAttribute('aria-selected', 'false');
         });
         btn.classList.add('is-active');
         btn.setAttribute('aria-selected', 'true');
-
-        habitBox.innerHTML =
-          '<p class="habit-title">' + item.title + '</p>' +
-          '<p class="habit-desc">' + item.desc + '</p>';
+        habitBox.innerHTML = '<p class="habit-title">' + item.title + '</p><p class="habit-desc">' + item.desc + '</p>';
       });
     });
 
+    // 2. Trang phục
     var styleBtns = document.querySelectorAll('.style-btn');
     var styleBox = document.getElementById('styleDisplay');
     styleBtns.forEach(function (btn) {
       btn.addEventListener('click', function () {
-        var key = btn.getAttribute('data-style');
-        var item = STYLE_DATA[key];
+        var item = STYLE_DATA[btn.getAttribute('data-style')];
         if (!item || !styleBox) return;
-
         styleBtns.forEach(function (b) { b.classList.remove('is-active'); });
         btn.classList.add('is-active');
-
-        styleBox.innerHTML =
-          '<p class="style-caption">' + item.caption + '</p>' +
-          '<p class="style-text">' + item.text + '</p>';
+        styleBox.innerHTML = '<p class="style-caption">' + item.caption + '</p><p class="style-text">' + item.text + '</p>';
       });
     });
 
+    // 3. Mùi hương
+    var scentBtns = document.querySelectorAll('.scent-pill');
+    var scentLabel = document.getElementById('scentActiveLabel');
+    var scentFill = document.getElementById('scentBarFill');
+    var scentNote = document.getElementById('scentNoteText');
+    scentBtns.forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var item = SCENT_DATA[btn.getAttribute('data-scent')];
+        if (!item) return;
+        scentBtns.forEach(function (b) { b.classList.remove('is-active'); });
+        btn.classList.add('is-active');
+        if (scentLabel) scentLabel.textContent = item.label;
+        if (scentFill) scentFill.style.width = item.width;
+        if (scentNote) scentNote.textContent = item.note;
+      });
+    });
+
+    // 4. Địa điểm
     var locBtns = document.querySelectorAll('.loc-tab');
-    var locBox = document.getElementById('locPanel');
     locBtns.forEach(function (btn) {
       btn.addEventListener('click', function () {
         var key = btn.getAttribute('data-loc');
-        var item = LOCATION_DATA[key];
-        if (!item || !locBox) return;
-
         locBtns.forEach(function (b) { b.classList.remove('is-active'); });
         btn.classList.add('is-active');
-
-        locBox.innerHTML =
-          '<div class="loc-meta">' +
-          '<span class="loc-badge">' + item.badge + '</span>' +
-          '<h4>' + item.title + '</h4>' +
-          '</div>' +
-          '<p class="loc-desc">' + item.desc + '</p>';
+        updateLocationPanel(key);
       });
     });
 
+    // 5. Copy lệnh nhanh
     document.querySelectorAll('[data-copy-cmd]').forEach(function (btn) {
       btn.addEventListener('click', function () {
         var cmd = btn.getAttribute('data-copy-cmd');
@@ -315,6 +573,159 @@
     });
   }
 
+  // ---- VOICE MẪU (MP3 TỪ CONFIG HOẶC GIỌNG ĐỌC TRÌNH DUYỆT) ----
+  function stopActiveVoice() {
+    if (currentVoiceAudio) {
+      currentVoiceAudio.pause();
+      currentVoiceAudio = null;
+    }
+    if (window.speechSynthesis && window.speechSynthesis.speaking) {
+      window.speechSynthesis.cancel();
+    }
+    if (activeVoiceBtn) {
+      activeVoiceBtn.classList.remove('is-playing');
+      var lbl = activeVoiceBtn.querySelector('.voice-btn-label');
+      if (lbl) lbl.textContent = 'Nghe Voice Mẫu';
+      activeVoiceBtn = null;
+    }
+  }
+
+  function resolveVoiceUrl(idx) {
+    var cfg = window.SITE_CONFIG || {};
+    var voices = cfg.voiceSamples || cfg.voices || (cfg.audio && cfg.audio.voices) || {};
+    var routeKey = isFreeRoute ? 'route2' : 'route1';
+
+    var bucket = voices[routeKey] || voices;
+    if (Array.isArray(bucket) && bucket[idx]) {
+      return typeof bucket[idx] === 'string' ? bucket[idx] : (bucket[idx].url || '');
+    }
+    var flatKey = routeKey + 'Voice' + (idx + 1);
+    if (typeof voices[flatKey] === 'string') return voices[flatKey];
+    if (typeof cfg[flatKey] === 'string') return cfg[flatKey];
+    return '';
+  }
+
+  function initVoiceSamples() {
+    var voiceBtns = document.querySelectorAll('.voice-play-btn');
+    voiceBtns.forEach(function (btn, idx) {
+      btn.addEventListener('click', function () {
+        var wasSame = activeVoiceBtn === btn;
+        stopActiveVoice();
+        if (wasSame) return;
+
+        if (window.RadioManager) window.RadioManager.pause();
+
+        var url = resolveVoiceUrl(idx);
+        var card = btn.closest('.voice-card');
+        var quoteEl = card ? card.querySelector('.voice-quote') : null;
+        var text = quoteEl ? quoteEl.textContent.replace(/[“”]/g, '').trim() : '';
+
+        activeVoiceBtn = btn;
+        btn.classList.add('is-playing');
+        var lbl = btn.querySelector('.voice-btn-label');
+        if (lbl) lbl.textContent = 'Đang phát...';
+
+        if (url) {
+          var audio = new Audio(url);
+          currentVoiceAudio = audio;
+          audio.onended = stopActiveVoice;
+          audio.onerror = function () {
+            stopActiveVoice();
+            showToast('Không tải được file âm thanh voice. Hãy kiểm tra lại link trong js/config.js.');
+          };
+          audio.play().catch(function () {
+            stopActiveVoice();
+            showToast('Trình duyệt chặn tự phát âm thanh.');
+          });
+          return;
+        }
+
+        // Thử giọng tiếng Việt của trình duyệt nếu chưa gắn file MP3
+        if (window.speechSynthesis && text) {
+          var list = window.speechSynthesis.getVoices() || [];
+          var viVoice = list.find(function (v) {
+            return v.lang && v.lang.toLowerCase().indexOf('vi') === 0;
+          });
+          if (viVoice) {
+            var utter = new SpeechSynthesisUtterance(text);
+            utter.voice = viVoice;
+            utter.lang = 'vi-VN';
+            utter.rate = 0.92;
+            utter.pitch = 0.85;
+            utter.onend = stopActiveVoice;
+            utter.onerror = stopActiveVoice;
+            window.speechSynthesis.speak(utter);
+            showToast('Đang đọc thử bằng giọng trình duyệt (gắn file voice thật tại js/config.js).');
+            return;
+          }
+        }
+
+        // Fallback nhẹ nếu thiết bị chưa có giọng đọc tiếng Việt & chưa gắn MP3
+        showToast('Chưa gắn file voice MP3 cho mẫu này — Bạn có thể dán link vào js/config.js.');
+        setTimeout(stopActiveVoice, 1800);
+      });
+    });
+
+    document.addEventListener('lm:radio-play', stopActiveVoice);
+  }
+
+  // ---- MÔ PHỎNG TIN NHẮN PHONG CÁCH LĂNG MẠC ----
+  function initWechatSim() {
+    var chips = document.querySelectorAll('.wechat-chip');
+    var logEl = document.getElementById('wechatLog');
+    var statusEl = document.getElementById('wechatStatus');
+    if (!chips.length || !logEl) return;
+
+    function clearTimers() {
+      wechatTimers.forEach(clearTimeout);
+      wechatTimers = [];
+    }
+
+    chips.forEach(function (chip) {
+      chip.addEventListener('click', function () {
+        var key = chip.getAttribute('data-wechat');
+        var scenario = WECHAT_SCENARIOS[key];
+        if (!scenario) return;
+
+        clearTimers();
+        chips.forEach(function (c) { c.classList.remove('is-active'); });
+        chip.classList.add('is-active');
+
+        logEl.innerHTML = '';
+        var uBubble = document.createElement('div');
+        uBubble.className = 'chat-bubble chat-bubble--user';
+        uBubble.textContent = scenario.user;
+        logEl.appendChild(uBubble);
+
+        if (statusEl) statusEl.textContent = 'Đang xem...';
+
+        var t1 = setTimeout(function () {
+          if (scenario.seenOnly) {
+            var seen = document.createElement('span');
+            seen.className = 'chat-seen';
+            seen.textContent = 'Đã xem · Không phản hồi tin nhắn làm nũng';
+            logEl.appendChild(seen);
+            if (statusEl) statusEl.textContent = 'Trực tuyến';
+            return;
+          }
+
+          if (statusEl) statusEl.textContent = 'Đang nhập...';
+          var t2 = setTimeout(function () {
+            var lmBubble = document.createElement('div');
+            lmBubble.className = 'chat-bubble chat-bubble--lm';
+            lmBubble.textContent = scenario.reply;
+            logEl.appendChild(lmBubble);
+            if (statusEl) statusEl.textContent = 'Trực tuyến';
+          }, 520);
+          wechatTimers.push(t2);
+        }, 420);
+
+        wechatTimers.push(t1);
+      });
+    });
+  }
+
+  // ---- TRÌNH TẠO MẪU HỒ SƠ TURN 0 ----
   function buildProfileTemplate(useBlank) {
     function val(id, fallback) {
       if (useBlank) return fallback;
@@ -414,17 +825,32 @@
     var copyFilledBtn = document.getElementById('copyFilledBtn');
     var copyBlankBtn = document.getElementById('copyBlankBtn');
     var resetBtn = document.getElementById('resetBuilderBtn');
+    var progFill = document.getElementById('builderProgressFill');
+    var progText = document.getElementById('builderProgressText');
     if (!previewEl) return;
+
+    function updateProgress() {
+      if (!formEl || !progFill || !progText) return;
+      var inputs = formEl.querySelectorAll('input, textarea');
+      var total = inputs.length;
+      var filled = 0;
+      inputs.forEach(function (inp) {
+        if (inp.value && inp.value.trim()) filled++;
+      });
+      var pct = total ? Math.round((filled / total) * 100) : 0;
+      progFill.style.width = pct + '%';
+      progText.textContent = filled + '/' + total + ' mục (' + pct + '%)';
+    }
 
     function updatePreview() {
       previewEl.textContent = buildProfileTemplate(false);
+      updateProgress();
     }
 
     if (formEl) {
       formEl.addEventListener('input', updatePreview);
     }
 
-    // Bấm chọn nhanh 4 gợi ý thân phận ở Tuyến 02
     var presetBtns = document.querySelectorAll('[data-preset]');
     presetBtns.forEach(function (btn) {
       btn.addEventListener('click', function () {
@@ -471,7 +897,7 @@
     updatePreview();
   }
 
-  function initScrollSpyAndReveal() {
+  function initScrollSpyAndProgress() {
     var revealEls = document.querySelectorAll('.reveal-up');
     if ('IntersectionObserver' in window) {
       var obs = new IntersectionObserver(function (entries) {
@@ -481,8 +907,7 @@
             obs.unobserve(entry.target);
           }
         });
-      }, { threshold: 0.12 });
-
+      }, { threshold: 0.1 });
       revealEls.forEach(function (el) { obs.observe(el); });
     } else {
       revealEls.forEach(function (el) { el.classList.add('is-visible'); });
@@ -491,24 +916,34 @@
     var navLinks = document.querySelectorAll('.route-nav-link');
     var sections = Array.prototype.slice.call(document.querySelectorAll('section[id]'));
     var backBtn = document.getElementById('backToTopBtn');
+    var ringProg = document.getElementById('topRingProgress');
+    var headerBar = document.getElementById('scrollProgressBar');
+    var CIRCUMFERENCE = 125.6;
 
     function onScroll() {
       var scrollY = window.scrollY || window.pageYOffset;
+      var maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+      var ratio = Math.min(1, Math.max(0, scrollY / maxScroll));
 
+      if (headerBar) {
+        headerBar.style.width = (ratio * 100).toFixed(1) + '%';
+      }
+      if (ringProg) {
+        ringProg.style.strokeDashoffset = (CIRCUMFERENCE * (1 - ratio)).toFixed(1);
+      }
       if (backBtn) {
-        backBtn.hidden = scrollY < 380;
+        backBtn.hidden = scrollY < 320;
       }
 
       var currentId = '';
       sections.forEach(function (sec) {
-        if (scrollY >= sec.offsetTop - 160) {
+        if (scrollY >= sec.offsetTop - 165) {
           currentId = sec.id;
         }
       });
 
       navLinks.forEach(function (link) {
-        var href = link.getAttribute('href');
-        link.classList.toggle('is-active', href === '#' + currentId);
+        link.classList.toggle('is-active', link.getAttribute('href') === '#' + currentId);
       });
     }
 
@@ -523,11 +958,14 @@
   }
 
   document.addEventListener('DOMContentLoaded', function () {
-    hydrateLinksAndPortrait();
+    hydrateLinksAndMediaSlots();
+    initPearlCursorAndTilt();
     initDrawerAndTransitions();
     initInteractiveTabs();
+    initVoiceSamples();
+    initWechatSim();
     initProfileBuilder();
-    initScrollSpyAndReveal();
+    initScrollSpyAndProgress();
 
     var musicBtn = document.getElementById('routePlayMusicBtn');
     if (musicBtn) {
@@ -541,7 +979,7 @@
 
     document.addEventListener('pointerdown', function (e) {
       if (e.target.closest('#radioPopover, #lightboxModal, input, textarea')) return;
-      spawnShockwave(e.clientX, e.clientY);
+      spawnShockwave(e.clientX, e.clientY, true);
     });
   });
 
@@ -552,4 +990,4 @@
 
   window.RouteApp = api;
   window.GateApp = api;
-})();
+})();  

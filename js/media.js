@@ -1,5 +1,5 @@
 /* ==========================================================================
-   MEDIA MANAGER: VIDEO NỀN GATE, VIDEO MODAL (MP4/YOUTUBE) & IMAGE LIGHTBOX
+   MEDIA MANAGER: VIDEO NỀN GATE & IMAGE LIGHTBOX ĐA NGUỒN
    ========================================================================== */
 
 (function () {
@@ -7,42 +7,24 @@
   var currentGalleryIdx = 0;
 
   function showToast(msg) {
-    if (window.GateApp && typeof window.GateApp.toast === 'function') {
-      window.GateApp.toast(msg);
+    var app = window.GateApp || window.RouteApp;
+    if (app && typeof app.toast === 'function') {
+      app.toast(msg);
     }
   }
 
   function syncScrollLock() {
-    if (window.GateApp && typeof window.GateApp.syncScrollLock === 'function') {
-      window.GateApp.syncScrollLock();
+    var app = window.GateApp || window.RouteApp;
+    if (app && typeof app.syncScrollLock === 'function') {
+      app.syncScrollLock();
       return;
     }
-    var videoModal = document.getElementById('videoModal');
     var lightboxModal = document.getElementById('lightboxModal');
     var drawer = document.getElementById('mobileDrawer');
     var anyOpen =
-      (videoModal && !videoModal.hidden) ||
       (lightboxModal && !lightboxModal.hidden) ||
       (drawer && !drawer.hidden);
     document.body.style.overflow = anyOpen ? 'hidden' : '';
-  }
-
-  function parseVideoSource(rawUrl) {
-    if (!rawUrl || typeof rawUrl !== 'string') return null;
-    var url = rawUrl.trim();
-    if (!url) return null;
-
-    var ytMatch = url.match(/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/);
-    if (ytMatch && ytMatch[1]) {
-      return {
-        type: 'youtube',
-        embedUrl: 'https://www.youtube-nocookie.com/embed/' + ytMatch[1] + '?autoplay=1&rel=0&playsinline=1'
-      };
-    }
-    return {
-      type: 'file',
-      src: url
-    };
   }
 
   function initBackdropMedia() {
@@ -107,83 +89,49 @@
     });
   }
 
-  function openVideoModal() {
-    var modal = document.getElementById('videoModal');
-    var stage = document.getElementById('videoModalStage');
-    var caption = document.getElementById('videoModalCaption');
-    var mediaCfg = (window.SITE_CONFIG && window.SITE_CONFIG.media) || {};
-    if (!modal || !stage) return;
-
-    document.dispatchEvent(new CustomEvent('lm:video-unmute'));
-    stage.innerHTML = '';
-
-    var parsed = parseVideoSource(mediaCfg.showcaseVideo);
-    if (!parsed) {
-      stage.innerHTML =
-        '<div class="modal-empty-state">' +
-        '<strong>Chưa có đường dẫn Video Giới Thiệu</strong>' +
-        '<p>Hãy dán link YouTube hoặc file .mp4 vào mục <code>media.showcaseVideo</code> trong <code>js/config.js</code>.</p>' +
-        '</div>';
-    } else if (parsed.type === 'youtube') {
-      var iframe = document.createElement('iframe');
-      iframe.src = parsed.embedUrl;
-      iframe.allow = 'autoplay; encrypted-media; picture-in-picture';
-      iframe.allowFullscreen = true;
-      iframe.title = 'Video giới thiệu Lăng Mạc';
-      stage.appendChild(iframe);
-    } else {
-      var vid = document.createElement('video');
-      vid.src = parsed.src;
-      vid.controls = true;
-      vid.autoplay = true;
-      vid.playsInline = true;
-      vid.setAttribute('webkit-playsinline', '');
-      stage.appendChild(vid);
-    }
-
-    if (caption) {
-      caption.textContent = mediaCfg.showcaseVideoCaption || '';
-    }
-
-    modal.hidden = false;
-    syncScrollLock();
-  }
-
-  function closeVideoModal() {
-    var modal = document.getElementById('videoModal');
-    var stage = document.getElementById('videoModalStage');
-    if (!modal) return;
-    modal.hidden = true;
-    if (stage) stage.innerHTML = '';
-    syncScrollLock();
+  function pushUnique(list, seen, title, subtitle, url) {
+    if (!url || typeof url !== 'string') return;
+    var clean = url.trim();
+    if (!clean || seen[clean]) return;
+    seen[clean] = true;
+    list.push({ title: title, subtitle: subtitle, url: clean });
   }
 
   function collectGallery() {
     var imgCfg = (window.SITE_CONFIG && window.SITE_CONFIG.images) || {};
+    var app = imgCfg.appearance || {};
+    var loc = imgCfg.locations || {};
+    var npcs = imgCfg.npcs || {};
+    var seen = {};
+    var list = [];
+
+    pushUnique(list, seen, 'Lăng Mạc · Chân dung Gate', 'Lục Gia Chủy, Thượng Hải', imgCfg.gatePortrait);
+    pushUnique(list, seen, 'Tuyến 01 · User Cố Định', 'Thiếu Gia Trở Về', imgCfg.route1Banner);
+    pushUnique(list, seen, 'Tuyến 02 · User Tự Do', 'Đại Thiếu Gia Lăng Thị', imgCfg.route2Banner);
+
+    pushUnique(list, seen, 'Ngoại hình · Công sở tầng 38', 'Sơ mi & Kính nửa viền', app.office);
+    pushUnique(list, seen, 'Ngoại hình · Tiệc tối hào môn', 'Trang phục dạ tiệc', app.evening);
+    pushUnique(list, seen, 'Ngoại hình · Đời thường tại gia', 'Sơ mi lụa tối màu', app.home);
+
+    pushUnique(list, seen, 'Không gian · Tầng 38 Lăng Thị', 'Văn phòng Phó Tổng', loc.office);
+    pushUnique(list, seen, 'Không gian · Dinh thự họ Lăng', 'Pháp tô giới cũ', loc.mansion);
+    pushUnique(list, seen, 'Nhà riêng · Penthouse Lục Gia Chủy', 'Tầng 42 nhìn xuống Hoàng Phố', loc.penthouse);
+    pushUnique(list, seen, 'Công trình · Khu phức hợp Cảng Đông', 'Bến Thượng Hải', loc.port);
+
+    pushUnique(list, seen, 'Nhân vật · Quý Triêu Dương', 'Nhị thiếu gia', npcs.quyTrieuDuong);
+    pushUnique(list, seen, 'Nhân vật · Hứa Trạch', 'Trợ lý đặc biệt', npcs.huaTrach);
+    pushUnique(list, seen, 'Nhân vật · Lăng Chấn Hoành', 'Chủ tịch Lăng Thị', npcs.langChanHoanh);
+    pushUnique(list, seen, 'Nhân vật · Tống Uyển', 'Phu nhân Lăng gia', npcs.tongUyen);
+    pushUnique(list, seen, 'Nhân vật · Lăng Kiến Quốc', 'Cổ đông gia tộc', npcs.langKienQuoc);
+
     var rawList = Array.isArray(imgCfg.gallery) ? imgCfg.gallery : [];
-    var fallbackMap = [imgCfg.gatePortrait, imgCfg.route1Banner, imgCfg.route2Banner];
+    rawList.forEach(function (item) {
+      if (item && item.url) {
+        pushUnique(list, seen, item.title || 'Tư liệu Lăng Mạc', item.subtitle || 'Thượng Hải', item.url);
+      }
+    });
 
-    galleryItems = rawList
-      .map(function (item, idx) {
-        return {
-          title: item.title || 'Tư liệu Lăng Mạc',
-          subtitle: item.subtitle || 'Thượng Hải',
-          url: item.url || fallbackMap[idx] || ''
-        };
-      })
-      .filter(function (item) {
-        return Boolean(item.url);
-      });
-
-    if (!galleryItems.length) {
-      [
-        { title: 'Lăng Mạc · Chân dung chính', subtitle: 'Cổng Gate', url: imgCfg.gatePortrait },
-        { title: 'Tuyến 01 · User Cố Định', subtitle: 'Thiếu Gia Trở Về', url: imgCfg.route1Banner },
-        { title: 'Tuyến 02 · User Tự Do', subtitle: 'Thân Phận Tự Do', url: imgCfg.route2Banner }
-      ].forEach(function (entry) {
-        if (entry.url) galleryItems.push(entry);
-      });
-    }
+    galleryItems = list;
   }
 
   function renderLightboxItem() {
@@ -203,7 +151,7 @@
       content.innerHTML =
         '<div class="modal-empty-state" style="color: var(--text-primary);">' +
         '<strong>Chưa gắn đường dẫn ảnh</strong>' +
-        '<p style="color: var(--text-muted);">Hãy điền link ảnh vào <code>js/config.js</code> để hiển thị tại đây.</p>' +
+        '<p style="color: var(--text-muted);">Hãy dán link ảnh nhân vật, ngoại hình hoặc nhà cửa vào <code>js/config.js</code> để xem phóng to tại đây.</p>' +
         '</div>';
       if (prevBtn) prevBtn.style.display = 'none';
       if (nextBtn) nextBtn.style.display = 'none';
@@ -225,10 +173,13 @@
     if (nextBtn) nextBtn.style.display = showArrows ? 'inline-flex' : 'none';
   }
 
-  function openLightbox(preferredKey) {
+  function openLightbox(preferredUrlOrKey) {
     collectGallery();
     var imgCfg = (window.SITE_CONFIG && window.SITE_CONFIG.images) || {};
-    var targetUrl = preferredKey ? imgCfg[preferredKey] : '';
+    var targetUrl = '';
+    if (preferredUrlOrKey) {
+      targetUrl = imgCfg[preferredUrlOrKey] || preferredUrlOrKey;
+    }
 
     currentGalleryIdx = 0;
     if (targetUrl && galleryItems.length) {
@@ -238,6 +189,27 @@
       if (foundIdx >= 0) currentGalleryIdx = foundIdx;
     }
 
+    renderLightboxItem();
+    var modal = document.getElementById('lightboxModal');
+    if (modal) {
+      modal.hidden = false;
+      syncScrollLock();
+    }
+  }
+
+  function openLightboxDirect(url, title, subtitle) {
+    if (!url) {
+      openLightbox();
+      return;
+    }
+    collectGallery();
+    var foundIdx = galleryItems.findIndex(function (it) { return it.url === url; });
+    if (foundIdx === -1) {
+      galleryItems.unshift({ title: title || 'Tư liệu Lăng Mạc', subtitle: subtitle || 'Thượng Hải', url: url });
+      currentGalleryIdx = 0;
+    } else {
+      currentGalleryIdx = foundIdx;
+    }
     renderLightboxItem();
     var modal = document.getElementById('lightboxModal');
     if (modal) {
@@ -256,19 +228,10 @@
   document.addEventListener('DOMContentLoaded', function () {
     initBackdropMedia();
 
-    var videoModal = document.getElementById('videoModal');
-    var videoClose = document.getElementById('videoModalClose');
     var lightboxModal = document.getElementById('lightboxModal');
     var lightboxClose = document.getElementById('lightboxClose');
     var lightboxPrev = document.getElementById('lightboxPrev');
     var lightboxNext = document.getElementById('lightboxNext');
-
-    if (videoClose) videoClose.addEventListener('click', closeVideoModal);
-    if (videoModal) {
-      videoModal.addEventListener('click', function (e) {
-        if (e.target === videoModal) closeVideoModal();
-      });
-    }
 
     if (lightboxClose) lightboxClose.addEventListener('click', closeLightbox);
     if (lightboxModal) {
@@ -292,17 +255,13 @@
     }
 
     document.addEventListener('keydown', function (e) {
-      if (e.key === 'Escape') {
-        closeVideoModal();
-        closeLightbox();
-      }
+      if (e.key === 'Escape') closeLightbox();
     });
   });
 
   window.MediaManager = {
-    openVideo: openVideoModal,
-    closeVideo: closeVideoModal,
     openLightbox: openLightbox,
+    openLightboxDirect: openLightboxDirect,
     closeLightbox: closeLightbox
   };
 })();

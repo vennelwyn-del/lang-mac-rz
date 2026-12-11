@@ -32,7 +32,12 @@
     var drawerLabel = document.getElementById('drawerThemeLabel');
 
     if (icon) icon.textContent = safeTheme === 'dark' ? '☀' : '☾';
-    if (text) text.textContent = safeTheme === 'dark' ? 'Chế độ Sáng' : 'Chế độ Tối';
+    if (text) {
+      var isShort = text.getAttribute('data-short') === 'true';
+      text.textContent = isShort
+        ? (safeTheme === 'dark' ? 'Sáng' : 'Tối')
+        : (safeTheme === 'dark' ? 'Chế độ Sáng' : 'Chế độ Tối');
+    }
     if (btn) btn.setAttribute('aria-pressed', String(safeTheme === 'dark'));
     if (drawerLabel) {
       drawerLabel.textContent =

@@ -1,76 +1,87 @@
 /* ==========================================================================
    CẤU HÌNH TRUNG TÂM — LĂNG MẠC (凌漠)
-   Chỉnh sửa tất cả đường dẫn Website, Google AI Studio, Ảnh, Video & Radio tại đây.
-   Nếu chưa gắn link, cứ để "" (rỗng) — giao diện vẫn hiển thị khung mặc định mượt mà.
+   Dán trực tiếp link Ảnh (Char, Ngoại hình, Nhà/Địa điểm, NPC), Video nền,
+   Nhạc Radio FM, Voice Mẫu (.mp3), Website chính và Google AI Studio tại đây.
    ========================================================================== */
 
 window.SITE_CONFIG = {
-  // 1. CÁC ĐƯỜNG DẪN LIÊN KẾT NGOÀI & TRANG TUYẾN
+  // 1. ĐƯỜNG DẪN WEBSITE & GOOGLE AI STUDIO
   links: {
     mainWebsite: "",       // Link Website chính của bạn (nút ≺✦ Website chính)
-    aiStudioMain: "",      // Link Google AI Studio chung
+    aiStudioMain: "",      // Link Google AI Studio chung ở Gate
     aiStudioRoute1: "",    // Link Google AI Studio riêng cho Tuyến 1 (User Cố Định)
     aiStudioRoute2: "",    // Link Google AI Studio riêng cho Tuyến 2 (User Tự Do)
     route1Page: "tuyen-co-dinh.html",
     route2Page: "tuyen-tu-do.html"
   },
 
-  // 2. VIDEO NỀN GATE & VIDEO GIỚI THIỆU
+  // 2. VIDEO NỀN GATE (Video chạy nền tự lặp)
   media: {
-    // Link file .mp4/.webm trực tiếp làm video nền tự lặp ở Gate (ưu tiên file nhẹ cho mobile)
-    gateBgVideo: "",
-    // Link ảnh nền dự phòng phía sau Gate (khi chưa có video hoặc trên mạng yếu)
-    gateBgPoster: "",
-    // Link Video giới thiệu (Hỗ trợ cả link YouTube chuẩn/youtu.be/Shorts HOẶC link file .mp4 trực tiếp)
-    showcaseVideo: "",
-    showcaseVideoCaption: "Tư liệu thị giác · Lăng Mạc (凌漠) — Thượng Hải"
+    gateBgVideo: "",       // Link file .mp4/.webm trực tiếp làm video nền ở Gate
+    gateBgPoster: ""       // Link ảnh nền tĩnh dự phòng phía sau Gate
   },
 
-  // 3. LINK ẢNH NHÂN VẬT & THƯ VIỆN ẢNH
+  // 3. LINK ẢNH CHÂN DUNG, NGOẠI HÌNH, NHÀ CỬA & NPC
   images: {
-    gatePortrait: "",      // Ảnh chân dung Lăng Mạc hiển thị ở khung chính Gate
-    route1Banner: "",      // Ảnh bìa thẻ Tuyến 1 (User Cố Định)
-    route2Banner: "",      // Ảnh bìa thẻ Tuyến 2 (User Tự Do)
+    gatePortrait: "",      // Ảnh chân dung tròn trên màn Gate
+    route1Banner: "",      // Ảnh chính Tuyến 01 (User Cố Định)
+    route2Banner: "",      // Ảnh chính Tuyến 02 (User Tự Do)
 
-    // Thư viện ảnh bổ sung khi bấm nút "Thư viện ảnh" (có thể thêm nhiều mục)
+    // Ảnh ngoại hình & trang phục theo từng bối cảnh (hiển thị ở mục Diện mạo)
+    appearance: {
+      office: "",          // Ảnh Lăng Mạc mặc vest/sơ mi công sở tầng 38
+      evening: "",         // Ảnh Lăng Mạc dự tiệc tối
+      home: ""             // Ảnh Lăng Mạc mặc sơ mi lụa tại nhà riêng
+    },
+
+    // Ảnh nhà cửa & 4 địa điểm Thượng Hải (hiển thị khi bấm chọn từng địa điểm)
+    locations: {
+      office: "",          // Văn phòng tầng 38 Tập đoàn Lăng Thị
+      mansion: "",         // Dinh thự họ Lăng tại khu Pháp tô giới cũ
+      penthouse: "",       // Căn hộ Penthouse riêng tại Lục Gia Chủy (Nhà Lăng Mạc)
+      port: ""             // Khu phức hợp Cảng Đông & Bến Thượng Hải
+    },
+
+    // Ảnh đại diện cho các NPC (để trống sẽ tự hiện huy hiệu chữ gọn gàng)
+    npcs: {
+      quyTrieuDuong: "",   // Quý Triêu Dương (chỉ hiện ở Tuyến 02)
+      huaTrach: "",        // Trợ lý Hứa Trạch
+      langChanHoanh: "",   // Chủ tịch Lăng Chấn Hoành
+      tongUyen: "",        // Phu nhân Tống Uyển
+      langKienQuoc: ""     // Giám đốc Lăng Kiến Quốc
+    },
+
+    // Thư viện ảnh mở rộng (Lightbox tự động gom thêm các ảnh ở trên nếu đã điền)
     gallery: [
-      {
-        title: "Lăng Mạc · Chân dung chính",
-        subtitle: "Lục Gia Chủy, Thượng Hải",
-        url: "" // Để trống sẽ tự đồng bộ lấy từ gatePortrait nếu có
-      },
-      {
-        title: "Tuyến 01 · Thiếu Gia Trở Về",
-        subtitle: "Minh họa Tuyến User Cố Định",
-        url: "" // Để trống sẽ tự đồng bộ lấy từ route1Banner nếu có
-      },
-      {
-        title: "Tuyến 02 · Thân Phận Tự Do",
-        subtitle: "Minh họa Tuyến User Tự Do",
-        url: "" // Để trống sẽ tự đồng bộ lấy từ route2Banner nếu có
-      }
+      { title: "Lăng Mạc · Chân dung Gate", subtitle: "Lục Gia Chủy, Thượng Hải", url: "" },
+      { title: "Tuyến 01 · User Cố Định", subtitle: "Thiếu Gia Trở Về", url: "" },
+      { title: "Tuyến 02 · User Tự Do", subtitle: "Đại Thiếu Gia Lăng Thị", url: "" }
     ]
   },
 
-  // 4. TRÌNH PHÁT RADIO THƯỢNG HẢI FM
+  // 4. LINK FILE GHI ÂM VOICE MẪU (.mp3) TƯƠNG ỨNG VỚI 3 CÂU THOẠI TỪ FILE 3
+  voices: {
+    sample1: {
+      title: "Thăm dò lập trường",
+      url: ""              // Dán link file .mp3/.wav giọng đọc mẫu 1
+    },
+    sample2: {
+      title: "Gạt bỏ lấy lòng",
+      url: ""              // Dán link file .mp3/.wav giọng đọc mẫu 2
+    },
+    sample3: {
+      title: "Khoảng lặng sau lớp vỏ",
+      url: ""              // Dán link file .mp3/.wav giọng đọc mẫu 3
+    }
+  },
+
+  // 5. TRÌNH PHÁT RADIO THƯỢNG HẢI FM (Tích hợp sẵn âm thanh mưa đêm nếu chưa gắn MP3)
   radio: {
     stationName: "Lục Gia Chủy Đêm Mưa · 104.5 FM",
     tracks: [
-      {
-        title: "Đèn Đêm Sông Hoàng Phố",
-        subtitle: "Nhạc nền không lời · Chỉnh link MP3 tại js/config.js",
-        url: ""
-      },
-      {
-        title: "Mưa Phùn Pháp Tô Giới",
-        subtitle: "Ambient Piano · Chỉnh link MP3 tại js/config.js",
-        url: ""
-      },
-      {
-        title: "Tầng Ba Mươi Tám",
-        subtitle: "Lo-fi / Jazz đêm muộn · Chỉnh link MP3 tại js/config.js",
-        url: ""
-      }
+      { title: "Đèn Đêm Sông Hoàng Phố", subtitle: "Chỉnh link MP3 tại js/config.js", url: "" },
+      { title: "Mưa Phùn Pháp Tô Giới", subtitle: "Chỉnh link MP3 tại js/config.js", url: "" },
+      { title: "Tầng Ba Mươi Tám", subtitle: "Chỉnh link MP3 tại js/config.js", url: "" }
     ]
   }
 };
