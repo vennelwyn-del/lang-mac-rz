@@ -1,5 +1,5 @@
 /* ==========================================================================
-   ROUTE ENGINE: TƯƠNG TÁC HỒ SƠ, TAB ĐỊA ĐIỂM/THÓI QUEN, FORM KHỞI TẠO & COPY
+   ROUTE ENGINE: TƯƠNG TÁC HỒ SƠ, TAB ĐỊA ĐIỂM/THÓI QUEN, GỢI Ý THÂN PHẬN & COPY
    ========================================================================== */
 
 (function () {
@@ -59,6 +59,25 @@
       badge: 'DỰ ÁN TRỌNG ĐIỂM · 12 TỶ NDT',
       title: 'Khu Phức Hợp Cảng Đông & Bến Thượng Hải',
       desc: 'Công trình chủ lực do Lăng Mạc trực tiếp phụ trách, thường gắn liền với những buổi thị sát dưới cơn mưa phùn cuối thu đầu đông của Thượng Hải.'
+    }
+  };
+
+  var FREE_PRESETS = {
+    neighbor: {
+      career: 'Bạn hàng xóm quen biết từ nhỏ của Quý Triêu Dương trước khi cậu ta về Lăng gia; hiện đang làm việc tự do tại Thượng Hải và tình cờ theo cậu ta xuất hiện trong vài buổi gặp mặt với nhà họ Lăng.',
+      opening: 'Buổi chiều mưa tại sảnh dinh thự họ Lăng ở Pháp tô giới cũ, khi Quý Triêu Dương dẫn bạn đến gặp người nhà và chạm mặt Lăng Mạc từ công ty trở về.'
+    },
+    staff: {
+      career: 'Nhân sự được tuyển dụng bài bản làm việc tại dinh thự họ Lăng / tầng 38 Tập đoàn Lăng Thị (Quản gia trẻ, Trợ lý điều phối hoặc Vệ sĩ riêng), tiếp xúc trực tiếp với lịch trình của cả hai vị thiếu gia.',
+      opening: 'Chiều muộn mưa phùn tại tầng 38 Tập đoàn Lăng Thị, khi bạn vừa hoàn tất phần việc được giao và bước vào văn phòng báo cáo cho Lăng Mạc.'
+    },
+    specialist: {
+      career: 'Chuyên gia độc lập tại Thượng Hải (Bác sĩ riêng, Luật sư hợp đồng, Kiến trúc sư dự án hoặc Đối tác thương mại) có lịch làm việc giao cắt với Tập đoàn Lăng Thị và gia tộc họ Lăng.',
+      opening: 'Cuộc hẹn công việc vào một buổi tối cuối thu tại câu lạc bộ tư nhân bên bến Thượng Hải, nơi bạn lần đầu trao đổi riêng với Lăng Mạc.'
+    },
+    custom: {
+      career: '',
+      opening: 'Tự động khớp theo hồ sơ'
     }
   };
 
@@ -230,7 +249,6 @@
   }
 
   function initInteractiveTabs() {
-    // Tab thói quen
     var habitBtns = document.querySelectorAll('.habit-tab');
     var habitBox = document.getElementById('habitDisplay');
     habitBtns.forEach(function (btn) {
@@ -252,7 +270,6 @@
       });
     });
 
-    // Tab trang phục
     var styleBtns = document.querySelectorAll('.style-btn');
     var styleBox = document.getElementById('styleDisplay');
     styleBtns.forEach(function (btn) {
@@ -270,7 +287,6 @@
       });
     });
 
-    // Tab địa điểm
     var locBtns = document.querySelectorAll('.loc-tab');
     var locBox = document.getElementById('locPanel');
     locBtns.forEach(function (btn) {
@@ -291,7 +307,6 @@
       });
     });
 
-    // Copy lệnh nhanh
     document.querySelectorAll('[data-copy-cmd]').forEach(function (btn) {
       btn.addEventListener('click', function () {
         var cmd = btn.getAttribute('data-copy-cmd');
@@ -351,7 +366,6 @@
       ].join('\n');
     }
 
-    // Dành cho Tuyến 02 (User Tự Do)
     return [
       ',˚˙✧˖° I. THÔNG TIN CỦA {{USER}} (THÂN PHẬN TỰ DO) 𓂃 ࣪ ִֶָ🪽་༘࿐',
       '',
@@ -364,7 +378,7 @@
       '⊹ ᵎ‎ꫂ᭪݁ᵎ ˚˚ Đại từ ngôi thứ 3 dùng trong lời dẫn & HUD: ' + val('fPronoun', 'cậu'),
       '',
       '⊹ ᵎ‎ꫂ᭪݁ᵎ ˚˚ Thân phận, Nghề nghiệp & Gia thế hiện tại của bạn:',
-      '   ' + val('fCareer', '[Nhập nghề nghiệp, thân phận tự do và mối liên hệ ban đầu của bạn tại Thượng Hải...]'),
+      '   ' + val('fCareer', '[Nhập nghề nghiệp, thân phận tự do và mối liên hệ ban đầu của bạn tại Thượng Hải để cùng tương tác với cả Lăng Mạc và Quý Triêu Dương...]'),
       '',
       '⊹ ᵎ‎ꫂ᭪݁ᵎ ˚˚ Ngoại hình & Mùi hương đặc trưng:',
       '',
@@ -410,6 +424,29 @@
       formEl.addEventListener('input', updatePreview);
     }
 
+    // Bấm chọn nhanh 4 gợi ý thân phận ở Tuyến 02
+    var presetBtns = document.querySelectorAll('[data-preset]');
+    presetBtns.forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var key = btn.getAttribute('data-preset');
+        var data = FREE_PRESETS[key];
+        if (!data) return;
+
+        presetBtns.forEach(function (b) { b.classList.remove('is-selected'); });
+        btn.classList.add('is-selected');
+
+        var careerEl = document.getElementById('fCareer');
+        var openEl = document.getElementById('fOpening');
+        if (careerEl) careerEl.value = data.career;
+        if (openEl) openEl.value = data.opening;
+
+        updatePreview();
+        var setupSec = document.getElementById('khoi-tao');
+        if (setupSec) setupSec.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        showToast(key === 'custom' ? 'Đã chuyển sang chế độ tự nhập thân phận.' : 'Đã điền gợi ý thân phận vào mục Khởi tạo.');
+      });
+    });
+
     if (copyFilledBtn) {
       copyFilledBtn.addEventListener('click', function () {
         copyText(buildProfileTemplate(false), 'Đã sao chép hồ sơ hoàn chỉnh! Hãy dán vào Google AI Studio.');
@@ -425,6 +462,7 @@
     if (resetBtn && formEl) {
       resetBtn.addEventListener('click', function () {
         formEl.reset();
+        presetBtns.forEach(function (b) { b.classList.remove('is-selected'); });
         updatePreview();
         showToast('Đã đặt lại các ô nhập.');
       });

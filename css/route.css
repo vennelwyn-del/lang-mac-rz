@@ -958,3 +958,118 @@
     padding: 20px 18px;
   }
 }
+/* ---- TUYẾN 02: HAI VỊ THIẾU GIA & GỢI Ý THÂN PHẬN TỰ DO ---- */
+.contrast-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.contrast-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.contrast-badge {
+  padding: 4px 10px;
+  border-radius: var(--radius-pill);
+  font-size: 0.72rem;
+  font-weight: 600;
+  background: linear-gradient(135deg, var(--ocean-blue), var(--deep-ocean));
+  color: var(--pearl);
+}
+
+.contrast-badge--soft {
+  background: var(--bg-subtle);
+  color: var(--text-secondary);
+  border: 1px solid var(--border-silver);
+}
+
+.contrast-card--elder {
+  border-top: 3px solid var(--deep-ocean);
+}
+
+[data-theme="dark"] .contrast-card--elder {
+  border-top-color: var(--ocean-blue-bright);
+}
+
+.contrast-card--younger {
+  border-top: 3px solid var(--ice-silver);
+}
+
+.preset-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.preset-card {
+  padding: 18px;
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  transition: transform 0.25s ease, border-color 0.25s ease, background 0.25s ease;
+}
+
+.preset-card:hover {
+  transform: translateY(-3px);
+  border-color: var(--ocean-blue);
+  background: var(--bg-card-hover);
+}
+
+.preset-card.is-selected {
+  border-color: var(--ocean-blue);
+  box-shadow: 0 12px 28px -10px rgba(10, 89, 147, 0.32);
+}
+
+.preset-card h4 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.24rem;
+  font-weight: 700;
+}
+
+.preset-card p {
+  margin: 0;
+  font-size: 0.83rem;
+  color: var(--text-secondary);
+  line-height: 1.5;
+}
+
+.preset-action {
+  margin-top: auto;
+  padding-top: 8px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--accent-primary);
+}
+
+[data-theme="dark"] .preset-action {
+  color: var(--ice-silver);
+}
+
+.npc-card--featured {
+  grid-column: 1 / -1;
+  border-left: 3px solid var(--ocean-blue);
+}
+
+@media (max-width: 960px) {
+  .contrast-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .preset-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 600px) {
+  .preset-grid {
+    grid-template-columns: 1fr;
+  }
+}

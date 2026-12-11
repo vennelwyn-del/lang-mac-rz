@@ -1,0 +1,734 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#FAF6F0" id="metaThemeColor" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <title>Tuyến 02: User Tự Do — Lăng Mạc (凌漠) | Thượng Hải</title>
+
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem('lm_theme');
+        var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+        var theme = saved || (prefersDark ? 'dark' : 'light');
+        document.documentElement.setAttribute('data-theme', theme);
+        var meta = document.getElementById('metaThemeColor');
+        if (meta) meta.setAttribute('content', theme === 'dark' ? '#05275E' : '#FAF6F0');
+      } catch (e) {}
+    })();
+  </script>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,300;0,400;0,500;0,600;1,400&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,400;1,600&family=Noto+Serif+SC:wght@400;600&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="css/tokens.css" />
+  <link rel="stylesheet" href="css/base.css" />
+  <link rel="stylesheet" href="css/components.css" />
+  <link rel="stylesheet" href="css/route.css" />
+</head>
+<body class="route-page route-page--free">
+
+  <!-- Nền sóng lụa biển sâu -->
+  <div class="route-backdrop" aria-hidden="true">
+    <div class="route-backdrop-silk"></div>
+    <canvas id="oceanCanvas" class="route-ocean-canvas"></canvas>
+  </div>
+
+  <!-- Lớp vòng nhiễu sóng khi chạm -->
+  <div id="rippleLayer" class="ripple-layer" aria-hidden="true"></div>
+
+  <!-- Màn chuyển trang mượt -->
+  <div id="pageTransitionCurtain" class="page-curtain" aria-hidden="true"></div>
+
+  <!-- HEADER CỐ ĐỊNH TRÊN CÙNG -->
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="header-left">
+        <a href="index.html" class="nav-pill nav-pill--ghost" data-transition-link title="Quay lại Cổng chọn tuyến">
+          <span aria-hidden="true">←</span>
+          <span>Cổng Tuyến</span>
+        </a>
+
+        <a href="#topHero" class="brand-mark hide-xs" aria-label="Đầu trang Tuyến 02">
+          <span class="brand-seal" aria-hidden="true">贰</span>
+          <span class="brand-text">
+            <span class="brand-name">Lăng Mạc</span>
+            <span class="brand-sub">Tuyến 02 · User Tự Do</span>
+          </span>
+        </a>
+      </div>
+
+      <!-- Điều hướng mục lục trên Desktop -->
+      <nav class="route-nav hide-lg" aria-label="Mục lục hồ sơ">
+        <a href="#ho-so" class="route-nav-link">Hồ sơ</a>
+        <a href="#hai-thieu-gia" class="route-nav-link">Hai thiếu gia</a>
+        <a href="#than-phan" class="route-nav-link">Thân phận</a>
+        <a href="#nhan-vat" class="route-nav-link">Nhân vật</a>
+        <a href="#giong-thoai" class="route-nav-link">Giọng thoại</a>
+        <a href="#khoi-tao" class="route-nav-link">Khởi tạo</a>
+      </nav>
+
+      <div class="header-right">
+        <a href="#" class="nav-pill nav-pill--ghost hide-md" data-config-link="mainWebsite" title="Về Website chính">
+          <span aria-hidden="true">≺✦</span>
+          <span class="hide-lg">Website</span>
+        </a>
+
+        <!-- Radio FM -->
+        <div class="radio-anchor">
+          <button
+            type="button"
+            id="radioToggleBtn"
+            class="nav-pill nav-pill--pearl"
+            aria-expanded="false"
+            aria-controls="radioPopover">
+            <span class="eq-bars" aria-hidden="true"><i></i><i></i><i></i></span>
+            <span>Radio</span>
+          </button>
+
+          <div id="radioPopover" class="radio-popover" role="dialog" aria-label="Thượng Hải FM Radio" hidden>
+            <div class="radio-popover-head">
+              <div>
+                <p class="radio-kicker">✦ THƯỢNG HẢI FM · RADIO</p>
+                <p id="radioStationTitle" class="radio-station">Lục Gia Chủy Đêm Mưa</p>
+              </div>
+              <button type="button" id="radioCloseBtn" class="icon-btn" aria-label="Đóng Radio">×</button>
+            </div>
+
+            <div class="radio-now-playing">
+              <div class="pearl-disc" id="radioDisc" aria-hidden="true">
+                <span class="pearl-disc-core"></span>
+              </div>
+              <div class="radio-meta">
+                <p id="radioTrackTitle" class="radio-track-title">Đèn Đêm Sông Hoàng Phố</p>
+                <p id="radioTrackSub" class="radio-track-sub">Âm thanh nền tích hợp · Sẵn sàng phát</p>
+              </div>
+            </div>
+
+            <div class="radio-progress-wrap">
+              <input
+                type="range"
+                id="radioSeekBar"
+                class="radio-seek"
+                min="0"
+                max="100"
+                value="0"
+                step="0.1"
+                aria-label="Tiến độ phát nhạc" />
+              <div class="radio-time-row">
+                <span id="radioCurrentTime">0:00</span>
+                <span id="radioDuration">3:00</span>
+              </div>
+            </div>
+
+            <div class="radio-controls">
+              <button type="button" id="radioPrevBtn" class="ctrl-btn" aria-label="Bài trước">◁</button>
+              <button type="button" id="radioPlayBtn" class="ctrl-btn ctrl-btn--main" aria-label="Phát hoặc tạm dừng">▶</button>
+              <button type="button" id="radioNextBtn" class="ctrl-btn" aria-label="Bài tiếp theo">▷</button>
+              <button type="button" id="radioLoopBtn" class="ctrl-btn ctrl-btn--toggle" aria-pressed="true" title="Lặp lại">∞</button>
+            </div>
+
+            <div class="radio-playlist-wrap">
+              <p class="radio-playlist-label">Tần số phát</p>
+              <ul id="radioPlaylist" class="radio-playlist"></ul>
+            </div>
+          </div>
+        </div>
+
+        <button
+          type="button"
+          id="themeToggleBtn"
+          class="nav-pill nav-pill--ghost"
+          aria-pressed="false"
+          title="Chuyển chế độ Sáng / Tối">
+          <span id="themeToggleIcon" aria-hidden="true">☾</span>
+          <span id="themeToggleText" class="hide-md">Chế độ Tối</span>
+        </button>
+
+        <a href="#" class="nav-pill nav-pill--ocean hide-md" data-config-link="aiStudioRoute2">
+          <span>✧ AI Studio ↗</span>
+        </a>
+
+        <!-- Menu di động cho iOS / Android -->
+        <button
+          type="button"
+          id="mobileMenuBtn"
+          class="icon-btn show-lg"
+          aria-expanded="false"
+          aria-controls="mobileDrawer"
+          aria-label="Mở menu điều hướng">
+          ≡
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- NGĂN KÉO MENU MOBILE (iOS / ANDROID) -->
+  <div id="mobileDrawerBackdrop" class="drawer-backdrop" hidden></div>
+  <aside id="mobileDrawer" class="mobile-drawer" aria-label="Menu điều hướng di động" hidden>
+    <div class="drawer-head">
+      <div class="drawer-brand">
+        <span class="brand-seal" aria-hidden="true">贰</span>
+        <div>
+          <p class="drawer-title">✧ 凌漠 · Tuyến 02 ✧</p>
+          <p class="drawer-subtitle">User Tự Do · Thượng Hải</p>
+        </div>
+      </div>
+      <button type="button" id="mobileDrawerClose" class="icon-btn" aria-label="Đóng menu">×</button>
+    </div>
+
+    <nav class="drawer-links">
+      <a href="#ho-so" class="drawer-item" data-close-drawer><span>壹 · Hồ Sơ &amp; Diện Mạo</span><span>↓</span></a>
+      <a href="#hai-thieu-gia" class="drawer-item" data-close-drawer><span>贰 · Hai Vị Thiếu Gia</span><span>↓</span></a>
+      <a href="#than-phan" class="drawer-item" data-close-drawer><span>叁 · Chọn Thân Phận &amp; Không Gian</span><span>↓</span></a>
+      <a href="#nhan-vat" class="drawer-item" data-close-drawer><span>肆 · Nhân Vật Bề Mặt</span><span>↓</span></a>
+      <a href="#giong-thoai" class="drawer-item" data-close-drawer><span>伍 · Giọng Thoại &amp; Lệnh</span><span>↓</span></a>
+      <a href="#khoi-tao" class="drawer-item" data-close-drawer><span>陆 · Tạo Hồ Sơ Khởi Tạo</span><span>↓</span></a>
+      <a href="tuyen-co-dinh.html" class="drawer-item" data-transition-link><span>Chuyển sang Tuyến 01: Cố Định</span><span>→</span></a>
+    </nav>
+
+    <div class="drawer-footer">
+      <button type="button" id="drawerThemeBtn" class="btn btn-pearl btn-full">
+        <span id="drawerThemeLabel">☾ Chuyển sang Giao diện Tối</span>
+      </button>
+      <a href="#" class="btn btn-ocean btn-full" data-config-link="aiStudioRoute2">
+        ✧ Google AI Studio (Tuyến 2) ↗
+      </a>
+      <a href="index.html" class="btn btn-ghost btn-full" data-transition-link>
+        ← Quay về Cổng Chọn Tuyến
+      </a>
+      <a href="#" class="btn btn-ghost btn-full" data-config-link="mainWebsite">
+        ≺✦ Về Website Chính
+      </a>
+    </div>
+  </aside>
+
+  <!-- NỘI DUNG CHÍNH TUYẾN 02 -->
+  <main class="route-main" id="topHero">
+
+    <!-- HERO TUYẾN 02 -->
+    <section class="route-hero">
+      <div class="container route-hero-grid">
+
+        <!-- Cột trái: Khung ảnh Deep Ocean -->
+        <div class="hero-portrait-col reveal-up">
+          <div class="hero-card-frame">
+            <div class="hero-img-box">
+              <img id="routePortraitImg" class="hero-portrait-img is-hidden" alt="Chân dung Lăng Mạc — Tuyến 02" />
+              <div id="routePortraitFallback" class="hero-portrait-fallback hero-portrait-fallback--ocean">
+                <span class="fallback-crest-lg">凌漠</span>
+                <span class="fallback-sub">Đại Thiếu Gia · Tập Đoàn Lăng Thị</span>
+              </div>
+
+              <span class="hero-img-pill">26 TUỔI · THÂN PHẬN TỰ DO</span>
+              <button type="button" id="routeZoomImgBtn" class="hero-zoom-btn" title="Phóng to ảnh" aria-label="Phóng to ảnh">
+                ⤢
+              </button>
+            </div>
+
+            <div class="hero-card-meta">
+              <div class="swatch-row">
+                <span class="swatch-dot" style="background:#05275E"></span>
+                <span class="swatch-dot" style="background:#0A5993"></span>
+                <span class="swatch-dot" style="background:#FAF6F0"></span>
+                <span class="swatch-dot" style="background:#C6CFD9"></span>
+              </div>
+              <span class="hero-card-code">TUYẾN 02 · TỰ DO</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Cột phải: Giới thiệu Tuyến 02 -->
+        <div class="hero-info-col reveal-up">
+          <div class="route-badge-row">
+            <span class="route-kicker-pill">✧ TUYẾN 02 · USER TỰ DO</span>
+            <span class="route-kicker-pill route-kicker-pill--soft">BL 18+ · ĐA THÂN PHẬN</span>
+          </div>
+
+          <h1 class="route-hero-title">
+            Lăng Mạc
+            <span class="route-hero-hanzi">凌漠</span>
+          </h1>
+
+          <p class="route-hero-subtitle">
+            Đại Thiếu Gia &amp; Phó Tổng Giám Đốc Điều Hành Tập Đoàn Lăng Thị
+          </p>
+
+          <blockquote class="route-hero-quote">
+            “Người được đưa vào dinh thự họ Lăng vào thời điểm này hiếm khi chỉ để làm đúng phần việc trên giấy tờ. Trước khi trời tạnh mưa, tôi muốn nghe xem ai mới là người thực sự khiến cậu tốn công có mặt ở đây.”
+          </blockquote>
+
+          <div class="hero-stats-grid">
+            <div class="stat-box">
+              <span class="stat-label">Tuổi của Lăng Mạc</span>
+              <strong class="stat-val">26 tuổi · Sinh ngày 15/04</strong>
+            </div>
+            <div class="stat-box">
+              <span class="stat-label">Độ tuổi của User</span>
+              <strong class="stat-val">22 – 25 tuổi (Nhỏ hơn Lăng Mạc)</strong>
+            </div>
+            <div class="stat-box">
+              <span class="stat-label">Vai trò cố định</span>
+              <strong class="stat-val">Lăng Mạc (Bot) × User Tự Do (Top)</strong>
+            </div>
+            <div class="stat-box">
+              <span class="stat-label">Xưng hô ban đầu</span>
+              <strong class="stat-val">Tôi — Cậu (hoặc kèm chức danh)</strong>
+            </div>
+          </div>
+
+          <div class="hero-cta-row">
+            <a href="#khoi-tao" class="btn btn-ocean">
+              <span>✧ Chọn Thân Phận &amp; Khởi Tạo</span>
+              <span aria-hidden="true">↓</span>
+            </a>
+            <a href="#" class="btn btn-pearl" data-config-link="aiStudioRoute2">
+              <span>✧ Mở Google AI Studio ↗</span>
+            </a>
+            <button type="button" id="routePlayMusicBtn" class="btn btn-ghost">
+              <span aria-hidden="true">♪</span>
+              <span>Phát nhạc nền</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 01 · HỒ SƠ & DIỆN MẠO LĂNG MẠC -->
+    <section id="ho-so" class="route-section">
+      <div class="container">
+        <header class="section-head reveal-up">
+          <span class="section-num">壹 · PROFILE &amp; APPEARANCE</span>
+          <h2 class="section-heading-text">Hồ Sơ Bề Mặt &amp; Diện Mạo Lăng Mạc</h2>
+          <p class="section-lead">Phong thái kiêu kỳ, thực tế và khoảng cách tối thiểu một sải tay của vị Đại thiếu gia nhà họ Lăng.</p>
+        </header>
+
+        <div class="bento-grid">
+          <article class="glass-card reveal-up">
+            <span class="card-tag">KHÍ CHẤT &amp; TÍNH CÁCH</span>
+            <h3>Lạnh Nhạt, Tỉnh Táo &amp; Sòng Phẳng</h3>
+            <p class="card-text">
+              Trên cương vị Đại thiếu gia kiêm Phó Tổng giám đốc điều hành trực tiếp tại Thượng Hải, Lăng Mạc luôn đặt lợi ích thực tế và kỷ luật công việc lên hàng đầu. Hắn không bao giờ tin vào lời nịnh bợ suông hay những cử chỉ lấy lòng bề nổi.
+            </p>
+            <p class="card-text">
+              Thói quen quan sát kỹ càng khiến hắn hay tự phân tích những hành động đời thường vô tư của đối phương thành các tín hiệu có chủ đích. Hắn chuộng sự yên tĩnh, cà phê đen pha lạnh không đường và ẩm thực Giang Nam thanh đạm.
+            </p>
+            <ul class="clean-list" style="margin-top: 14px;">
+              <li>
+                <strong>Diện mạo nhận diện:</strong>
+                <span>Vóc dáng cao ráo, da trắng lạnh; tóc bạch kim ánh xám bạc, mắt tím khói sau cặp kính gọng kim loại nửa viền dưới.</span>
+              </li>
+              <li>
+                <strong>Chi tiết trang sức &amp; Hương:</strong>
+                <span>Vành tai phải bấm ba khuyên đinh kim loại, dái tai trái đính một nốt khuyên đen nhỏ; hương tuyết tùng lạnh quyện bạc hà đắng.</span>
+              </li>
+            </ul>
+          </article>
+
+          <article class="glass-card reveal-up">
+            <span class="card-tag">TÍN HIỆU &amp; PHONG CÁCH · CHẠM ĐỂ XEM</span>
+            <h3>Thói Quen Vô Thức &amp; Trang Phục</h3>
+
+            <div class="habit-tabs" role="tablist" aria-label="Thói quen nhỏ của Lăng Mạc">
+              <button type="button" class="habit-tab is-active" role="tab" aria-selected="true" data-habit="glasses">Gọng kính</button>
+              <button type="button" class="habit-tab" role="tab" aria-selected="false" data-habit="ear">Khuyên tai</button>
+              <button type="button" class="habit-tab" role="tab" aria-selected="false" data-habit="lighter">Bật lửa "M"</button>
+              <button type="button" class="habit-tab" role="tab" aria-selected="false" data-habit="message">Tin nhắn</button>
+            </div>
+
+            <div id="habitDisplay" class="habit-display" style="margin-bottom: 16px;">
+              <p class="habit-title">Đẩy nhẹ gọng kính nửa viền</p>
+              <p class="habit-desc">
+                Dùng đầu ngón trỏ đẩy nhẹ phần gọng kim loại mảnh lên sống mũi trong khi cằm hơi hếch nhẹ để quan sát biểu cảm đối phương từ trên xuống. Hắn chỉ cận nhẹ, ở cự ly gần không cần kính vẫn nhìn rõ từng đường nét.
+              </p>
+            </div>
+
+            <div class="style-switcher" role="tablist" aria-label="Phong cách trang phục">
+              <button type="button" class="style-btn is-active" data-style="office">Công sở</button>
+              <button type="button" class="style-btn" data-style="evening">Tiệc tối</button>
+              <button type="button" class="style-btn" data-style="home">Tại gia</button>
+            </div>
+
+            <div id="styleDisplay" class="style-display">
+              <p class="style-caption">Văn phòng tầng 38 · Lục Gia Chủy</p>
+              <p class="style-text">
+                Sơ mi sáng màu cắt may vừa khít cơ thể phối cùng áo gile, vest thiết kế riêng và cặp kính gọng kim loại nửa viền dưới. Mọi nếp áo đều phẳng phiu, tuyệt đối đúng mực.
+              </p>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- 02 · HAI VỊ THIẾU GIA TRÊN BỀ MẶT -->
+    <section id="hai-thieu-gia" class="route-section">
+      <div class="container">
+        <header class="section-head reveal-up">
+          <span class="section-num">贰 · THE TWO YOUNG MASTERS</span>
+          <h2 class="section-heading-text">Hai Vị Thiếu Gia Nhà Họ Lăng</h2>
+          <p class="section-lead">Tình thế công khai tại Thượng Hải khi bạn bước vào vòng tròn quan hệ của Lăng gia.</p>
+        </header>
+
+        <div class="contrast-grid">
+          <article class="glass-card contrast-card contrast-card--elder reveal-up">
+            <div class="contrast-head">
+              <span class="card-tag">ĐẠI THIẾU GIA · 26 TUỔI</span>
+              <span class="contrast-badge">Phó Tổng Giám Đốc</span>
+            </div>
+            <h3>Lăng Mạc (凌漠)</h3>
+            <p class="card-text">
+              Người anh cả đứng mũi chịu sào cho các dự án trọng điểm của Tập đoàn Lăng Thị. Ít nói, sắc sảo, giữ lễ nghi đúng mực nhưng luôn tạo cảm giác lạnh lẽo và khó lại gần.
+            </p>
+            <div class="pill-tags">
+              <span>Nghiêm khắc, thực dụng</span>
+              <span>Phụ trách Dự án Cảng Đông</span>
+              <span>Giữ khoảng cách rõ ràng</span>
+            </div>
+          </article>
+
+          <article class="glass-card contrast-card contrast-card--younger reveal-up">
+            <div class="contrast-head">
+              <span class="card-tag">NHỊ THIẾU GIA · 24 TUỔI</span>
+              <span class="contrast-badge contrast-badge--soft">Mới Trở Về</span>
+            </div>
+            <h3>Quý Triêu Dương (季朝陽)</h3>
+            <p class="card-text">
+              Người em trai thất lạc nhiều năm mới được nhà họ Lăng đón về (hiện vẫn tạm giữ họ Quý trên giấy tờ ban đầu). Bề ngoài phóng khoáng, hòa nhã, dễ bắt chuyện và luôn giữ nụ cười thân thiện với mọi người xung quanh.
+            </p>
+            <div class="pill-tags">
+              <span>Hòa nhã, khéo léo</span>
+              <span>Được ông bà Lăng cưng chiều</span>
+              <span>Dễ tạo thiện cảm ban đầu</span>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- 03 · CHỌN THÂN PHẬN TỰ DO & KHÔNG GIAN THƯỢNG HẢI -->
+    <section id="than-phan" class="route-section">
+      <div class="container">
+        <header class="section-head reveal-up">
+          <span class="section-num">叁 · FREE IDENTITY &amp; LOCATIONS</span>
+          <h2 class="section-heading-text">Gợi Ý Thân Phận &amp; Bốn Điểm Chạm</h2>
+          <p class="section-lead">Bấm vào một hướng thân phận bên dưới để điền nhanh gợi ý vào mục Khởi tạo (hoặc tự viết hoàn toàn theo ý bạn).</p>
+        </header>
+
+        <div class="preset-grid reveal-up">
+          <button type="button" class="glass-card preset-card" data-preset="neighbor">
+            <span class="card-tag">GỢI Ý 01</span>
+            <h4>Người Quen Quý Triêu Dương</h4>
+            <p>Bạn hàng xóm hoặc người quen từ nhỏ của Quý Triêu Dương, theo chân cậu ta bước vào những buổi gặp gỡ với nhà họ Lăng.</p>
+            <span class="preset-action">Điền gợi ý này ↓</span>
+          </button>
+
+          <button type="button" class="glass-card preset-card" data-preset="staff">
+            <span class="card-tag">GỢI Ý 02</span>
+            <h4>Nhân Sự Tại Dinh Thự / Lăng Thị</h4>
+            <p>Quản gia trẻ, vệ sĩ riêng, tài xế hoặc trợ lý làm việc trực tiếp dưới mái nhà họ Lăng hay tại trụ sở tầng 38.</p>
+            <span class="preset-action">Điền gợi ý này ↓</span>
+          </button>
+
+          <button type="button" class="glass-card preset-card" data-preset="specialist">
+            <span class="card-tag">GỢI Ý 03</span>
+            <h4>Chuyên Gia Độc Lập Thượng Hải</h4>
+            <p>Đối tác làm ăn, bác sĩ riêng, luật sư hoặc kiến trúc sư có công việc giao cắt tự nhiên với cả hai vị thiếu gia.</p>
+            <span class="preset-action">Điền gợi ý này ↓</span>
+          </button>
+
+          <button type="button" class="glass-card preset-card" data-preset="custom">
+            <span class="card-tag">GỢI Ý 04</span>
+            <h4>Thân Phận Tự Sáng Tạo</h4>
+            <p>Bất kỳ nghề nghiệp, gia thế và lý do xuất hiện nào khác tại Thượng Hải mà bạn muốn tự mình viết nên.</p>
+            <span class="preset-action">Tự nhập bên dưới ↓</span>
+          </button>
+        </div>
+
+        <div class="location-explorer glass-card reveal-up" style="margin-top: 20px;">
+          <div class="loc-tabs" role="tablist" aria-label="Các địa điểm tại Thượng Hải">
+            <button type="button" class="loc-tab is-active" data-loc="office">01 · Tầng 38 Lăng Thị</button>
+            <button type="button" class="loc-tab" data-loc="mansion">02 · Dinh Thự Pháp Tô Giới</button>
+            <button type="button" class="loc-tab" data-loc="penthouse">03 · Căn Hộ Lục Gia Chủy</button>
+            <button type="button" class="loc-tab" data-loc="port">04 · Khu Phức Hợp Cảng Đông</button>
+          </div>
+
+          <div id="locPanel" class="loc-panel">
+            <div class="loc-meta">
+              <span class="loc-badge">LỤC GIA CHỦY · NƠI LÀM VIỆC</span>
+              <h4>Văn Phòng Phó Tổng Giám Đốc — Tầng 38</h4>
+            </div>
+            <p class="loc-desc">
+              Không gian cách âm hoàn toàn với lớp kính sát trần nhìn ra khu trung tâm tài chính Thượng Hải. Chỉ trợ lý riêng, thành viên Hội đồng quản trị hoặc người có hẹn trước mới bước qua cánh cửa này.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 04 · NHÂN VẬT XUNG QUANH -->
+    <section id="nhan-vat" class="route-section">
+      <div class="container">
+        <header class="section-head reveal-up">
+          <span class="section-num">肆 · SURROUNDINGS</span>
+          <h2 class="section-heading-text">Các Nhân Vật Liên Quan (Góc Nhìn Bề Mặt)</h2>
+          <p class="section-lead">Mọi mối quan hệ hiện diện trên bề mặt khi bạn bắt đầu tiếp xúc với nhà họ Lăng.</p>
+        </header>
+
+        <div class="npc-grid">
+          <article class="npc-card npc-card--featured glass-card reveal-up">
+            <div class="npc-top">
+              <span class="npc-role">Nhị thiếu gia trên danh nghĩa</span>
+              <span class="npc-age">24 tuổi · Nam</span>
+            </div>
+            <h3 class="npc-name">Quý Triêu Dương (季朝陽)</h3>
+            <p class="npc-desc">
+              Vị Nhị thiếu gia thất lạc mới được nhà họ Lăng tìm về. Vốn trưởng thành bên ngoài trước khi trở lại Thượng Hải, cậu ta luôn giữ thái độ hòa nhã, dễ gần, lễ phép với người anh cả Lăng Mạc và tạo thiện cảm nhanh chóng với ông bà Lăng.
+            </p>
+          </article>
+
+          <article class="npc-card glass-card reveal-up">
+            <div class="npc-top">
+              <span class="npc-role">Trợ lý đặc biệt của Lăng Mạc</span>
+              <span class="npc-age">28 tuổi · Nam</span>
+            </div>
+            <h3 class="npc-name">Hứa Trạch</h3>
+            <p class="npc-desc">
+              Kín miệng, chuẩn xác và tuân thủ nguyên tắc. Phụ trách hỗ trợ điều phối công việc trực tiếp cạnh Lăng Mạc tại tầng 38 Lăng Thị.
+            </p>
+          </article>
+
+          <article class="npc-card glass-card reveal-up">
+            <div class="npc-top">
+              <span class="npc-role">Chủ tịch Tập đoàn Lăng Thị</span>
+              <span class="npc-age">54 tuổi · Nam</span>
+            </div>
+            <h3 class="npc-name">Lăng Chấn Hoành</h3>
+            <p class="npc-desc">
+              Người đứng đầu tập đoàn với phong cách thương nhân thực tế, kín kẽ trước truyền thông Thượng Hải và trọng giá trị hiệu quả.
+            </p>
+          </article>
+
+          <article class="npc-card glass-card reveal-up">
+            <div class="npc-top">
+              <span class="npc-role">Phu nhân nhà họ Lăng</span>
+              <span class="npc-age">50 tuổi · Nữ</span>
+            </div>
+            <h3 class="npc-name">Tống Uyển</h3>
+            <p class="npc-desc">
+              Quý bà hào môn chú trọng lễ nghi gia đình, rất quan tâm và ưu ái cậu con thứ Quý Triêu Dương mới trở về sau nhiều năm xa cách.
+            </p>
+          </article>
+
+          <article class="npc-card glass-card reveal-up">
+            <div class="npc-top">
+              <span class="npc-role">Chú họ · Cổ đông lớn</span>
+              <span class="npc-age">58 tuổi · Nam</span>
+            </div>
+            <h3 class="npc-name">Lăng Kiến Quốc</h3>
+            <p class="npc-desc">
+              Đại diện phe cổ đông gia tộc lâu năm tại Lăng Thị, luôn quan sát kỹ lưỡng những chuyển biến nhân sự mới xung quanh hai vị thiếu gia.
+            </p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- 05 · GIỌNG THOẠI & LỆNH TƯƠNG TÁC -->
+    <section id="giong-thoai" class="route-section">
+      <div class="container">
+        <header class="section-head reveal-up">
+          <span class="section-num">伍 · DIALOGUE &amp; COMMANDS</span>
+          <h2 class="section-heading-text">Ngữ Điệu Giao Tiếp &amp; Lệnh Hỗ Trợ</h2>
+          <p class="section-lead">Lời nói điềm tĩnh, dứt khoát và không dung túng sự vòng vo.</p>
+        </header>
+
+        <div class="voice-grid">
+          <article class="voice-card glass-card reveal-up">
+            <span class="card-tag">GIỮ KHOẢNG CÁCH &amp; THĂM DÒ</span>
+            <p class="voice-quote">
+              “Người được đưa vào dinh thự họ Lăng vào thời điểm này hiếm khi chỉ để làm đúng phần việc trên giấy tờ. Trước khi trời tạnh mưa, tôi muốn nghe xem ai mới là người thực sự khiến cậu tốn công có mặt ở đây.”
+            </p>
+          </article>
+
+          <article class="voice-card glass-card reveal-up">
+            <span class="card-tag">GẠT BỎ LẤY LÒNG</span>
+            <p class="voice-quote">
+              “Mấy lời dễ nghe đó cậu nên để dành cho người thích nghe ở dưới nhà. Ở chỗ tôi không có thói quen đoán ý qua lại, nếu không định nói thật thì đừng làm mất buổi tối của cả hai.”
+            </p>
+          </article>
+        </div>
+
+        <div class="commands-bar glass-card reveal-up">
+          <div class="cmd-intro">
+            <h3>Lệnh Gõ Nhanh Khi Nhập Vai</h3>
+            <p>Bấm vào lệnh bên cạnh để sao chép nhanh và dán thẳng vào khung chat khi đang chơi.</p>
+          </div>
+          <div class="cmd-pills">
+            <button type="button" class="cmd-btn" data-copy-cmd="!tomtat">
+              <code>!tomtat</code>
+              <span>Xuất bảng lưu trữ tóm tắt diễn biến 10 lượt</span>
+            </button>
+            <button type="button" class="cmd-btn" data-copy-cmd="!banco">
+              <code>!banco</code>
+              <span>Xem tình hình cổ phần &amp; hai vị thiếu gia trên bề mặt</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 06 · TRÌNH TẠO MẪU HỒ SƠ TURN 0 (USER TỰ DO) -->
+    <section id="khoi-tao" class="route-section route-section--last">
+      <div class="container">
+        <header class="section-head reveal-up">
+          <span class="section-num">陆 · CHARACTER SETUP</span>
+          <h2 class="section-heading-text">Khởi Tạo Hồ Sơ — Tuyến User Tự Do</h2>
+          <p class="section-lead">Tự thiết lập thân phận của bạn (22–25 tuổi) rồi sao chép sang Google AI Studio để bắt đầu Turn 1.</p>
+        </header>
+
+        <div class="builder-grid">
+          <form id="profileBuilderForm" class="glass-card builder-form reveal-up" onsubmit="return false;">
+            <div class="form-row-3">
+              <label class="field">
+                <span>Họ và tên nhân vật</span>
+                <input type="text" id="fName" placeholder="VD: Giang Thời..." />
+              </label>
+              <label class="field">
+                <span>Tuổi (22 – 25 tuổi)</span>
+                <input type="text" id="fAge" value="24" placeholder="Từ 22 đến 25 tuổi" />
+              </label>
+              <label class="field">
+                <span>Đại từ (Lời dẫn)</span>
+                <input type="text" id="fPronoun" value="cậu" placeholder="Mặc định: cậu" />
+              </label>
+            </div>
+
+            <div class="form-locked-note">
+              <span>Quy chuẩn tuyến:</span>
+              <strong>Nam · Mặc định Top (Công) · Luôn nhỏ tuổi hơn Lăng Mạc (26 tuổi, 15/04)</strong>
+            </div>
+
+            <label class="field">
+              <span>Thân phận, Nghề nghiệp &amp; Gia thế hiện tại</span>
+              <textarea id="fCareer" rows="3" placeholder="Bạn quen biết Quý Triêu Dương, làm việc tại nhà họ Lăng/Lăng Thị, hay là chuyên gia độc lập tại Thượng Hải..."></textarea>
+            </label>
+
+            <div class="form-row-3">
+              <label class="field">
+                <span>Chiều cao &amp; Vóc dáng</span>
+                <input type="text" id="fBuild" placeholder="VD: Cao ráo, rắn rỏi..." />
+              </label>
+              <label class="field">
+                <span>Gương mặt &amp; Khí chất</span>
+                <input type="text" id="fFace" placeholder="VD: Trầm tĩnh, sắc bén..." />
+              </label>
+              <label class="field">
+                <span>Mùi hương cơ thể</span>
+                <input type="text" id="fScent" placeholder="VD: Trà đen, gỗ thông..." />
+              </label>
+            </div>
+
+            <label class="field">
+              <span>Tính cách &amp; Cách xưng hô với Lăng Mạc</span>
+              <textarea id="fPersonality" rows="2" placeholder="Cách bạn ứng xử với Lăng Mạc và Quý Triêu Dương ở thời điểm ban đầu..."></textarea>
+            </label>
+
+            <label class="field">
+              <span>Bí mật / Lý do thật sự giấu trong lòng (Lăng Mạc chưa biết ở Turn 1)</span>
+              <textarea id="fSecret" rows="2" placeholder="Mục đích riêng hoặc mối liên hệ ngầm mà Lăng Mạc chưa hề hay biết..."></textarea>
+            </label>
+
+            <div class="form-row-2">
+              <label class="field">
+                <span>NPC bổ sung tự tạo (Tùy chọn)</span>
+                <input type="text" id="fNpc" placeholder="Họ tên | Tuổi | Thân phận | Vai trò (hoặc Không có)" />
+              </label>
+              <label class="field">
+                <span>Bối cảnh mở màn (Turn 1)</span>
+                <input type="text" id="fOpening" placeholder="Mặc định: Tự động khớp theo hồ sơ" />
+              </label>
+            </div>
+          </form>
+
+          <div class="glass-card builder-preview reveal-up">
+            <div class="preview-head">
+              <div>
+                <span class="card-tag">BẢN XEM TRƯỚC CHUẨN TURN 0</span>
+                <h3>Mẫu Hồ Sơ Sẵn Sàng Dán</h3>
+              </div>
+              <button type="button" id="resetBuilderBtn" class="btn btn-ghost btn-sm">Làm mới</button>
+            </div>
+
+            <pre id="profilePreviewText" class="preview-code" tabindex="0"></pre>
+
+            <div class="builder-actions">
+              <button type="button" id="copyFilledBtn" class="btn btn-ocean btn-full">
+                ✧ Sao Chép Hồ Sơ Đã Điền
+              </button>
+              <div class="builder-sub-row">
+                <button type="button" id="copyBlankBtn" class="btn btn-pearl btn-sm">
+                  📋 Sao chép mẫu trống
+                </button>
+                <a href="#" class="btn btn-deep btn-sm" data-config-link="aiStudioRoute2">
+                  ✧ Mở AI Studio (Tuyến 2) ↗
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- CHÂN TRANG -->
+  <footer class="route-footer">
+    <div class="container route-footer-inner">
+      <p class="footer-tagline">OCEAN DEPTHS · PEARL GLOW · TIMELESS ELEGANCE</p>
+      <p class="footer-title">Tuyến 02: User Tự Do — Lăng Mạc (凌漠)</p>
+      <div class="footer-nav">
+        <a href="index.html" data-transition-link>← Cổng Chọn Tuyến</a>
+        <span>·</span>
+        <a href="tuyen-co-dinh.html" data-transition-link>Sang Tuyến 01: User Cố Định →</a>
+        <span>·</span>
+        <a href="#" data-config-link="mainWebsite">≺✦ Website chính</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- NÚT LÊN ĐẦU TRANG -->
+  <button type="button" id="backToTopBtn" class="back-to-top" aria-label="Lên đầu trang" hidden>↑</button>
+
+  <!-- MODAL PHÓNG TO ẢNH -->
+  <div id="lightboxModal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="lightboxTitle" hidden>
+    <div class="modal-card modal-card--image">
+      <div class="modal-head">
+        <div>
+          <p id="lightboxSub" class="modal-kicker">TƯ LIỆU HÌNH ẢNH</p>
+          <h3 id="lightboxTitle" class="modal-title">Lăng Mạc · Tuyến 02</h3>
+        </div>
+        <button type="button" id="lightboxClose" class="icon-btn" aria-label="Đóng ảnh">×</button>
+      </div>
+      <div class="lightbox-stage">
+        <button type="button" id="lightboxPrev" class="lightbox-nav lightbox-nav--prev" aria-label="Ảnh trước">◁</button>
+        <div id="lightboxContent" class="lightbox-content"></div>
+        <button type="button" id="lightboxNext" class="lightbox-nav lightbox-nav--next" aria-label="Ảnh tiếp theo">▷</button>
+      </div>
+      <p id="lightboxCounter" class="modal-caption"></p>
+    </div>
+  </div>
+
+  <div id="toastContainer" class="toast-container" aria-live="polite"></div>
+
+  <script src="js/config.js"></script>
+  <script src="js/theme.js"></script>
+  <script src="js/ambient.js"></script>
+  <script src="js/radio.js"></script>
+  <script src="js/media.js"></script>
+  <script src="js/route.js"></script>
+</body>
+</html>
