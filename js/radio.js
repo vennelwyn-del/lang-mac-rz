@@ -1,17 +1,25 @@
 /* ==========================================================================
-   RADIO FM PLAYER: PHÁT NHẠC, TUA, LẶP, DANH SÁCH & TƯƠNG THÍCH iOS SAFARI
+   RADIO FM PLAYER: PHÁT MP3 + TÍCH HỢP ÂM THANH MƯA ĐÊM THƯỢNG HẢI (WEB AUDIO)
    ========================================================================== */
 
 (function () {
   var audio = new Audio();
   audio.preload = 'metadata';
 
+  // Web Audio Synth dự phòng khi bài hát chưa gắn link MP3
+  var audioCtx = null;
+  var ambientNodes = null;
+  var ambientTimer = null;
+  var ambientElapsed = 0;
+  var AMBIENT_DURATION = 180;
+
   var state = {
     tracks: [],
     currentIndex: 0,
     isPlaying: false,
     isLoop: true,
-    isSeeking: false
+    isSeeking: false,
+    mode: 'ambient' // 'mp3' | 'ambient'
   };
 
   function formatTime(sec) {
@@ -43,23 +51,137 @@
       playBtn: document.getElementById('radioPlayBtn'),
       nextBtn: document.getElementById('radioNextBtn'),
       loopBtn: document.getElementById('radioLoopBtn'),
-      playlist: document.getElementById('radioPlaylist')
+      playlist: document.getElementById('radioPlaylist'),
+      heroBtn: document.getElementById('gateStartMusicBtn'),
+      heroLabel: document.getElementById('heroMusicLabel')
     };
+  }
+
+  function stopAmbient() {
+    if (ambientTimer) {
+      clearInterval(ambientTimer);
+      ambientTimer = null;
+    }
+    if (ambientNodes) {
+      try {
+        var now = audioCtx ? audioCtx.currentTime : 0;
+        if (ambientNodes.master && audioCtx) {
+          ambientNodes.master.gain.cancelScheduledValues(now);
+          ambientNodes.master.gain.setTargetAtTime(0.0001, now, 0.15);
+        }
+        var nodesToStop = ambientNodes.sources || [];
+        setTimeout(function () {
+          nodesToStop.forEach(function (src) {
+            try { src.stop(); } catch (e) {}
+            try { src.disconnect(); } catch (e) {}
+          });
+        }, 350);
+      } catch (e) {}
+      ambientNodes = null;
+    }
+  }
+
+  function startAmbient(trackIndex) {
+    stopAmbient();
+    var Ctx = window.AudioContext || window.webkitAudioContext;
+    if (!Ctx) return false;
+
+    if (!audioCtx) audioCtx = new Ctx();
+    if (audioCtx.state === 'suspended') {
+      audioCtx.resume().catch(function () {});
+    }
+
+    var now = audioCtx.currentTime;
+    var master = audioCtx.createGain();
+    master.gain.setValueAtTime(0.001, now);
+    master.gain.linearRampToValueAtTime(0.14, now + 0.9);
+    master.connect(audioCtx.destination);
+
+    // Tạo tiếng mưa nhẹ ấm (Brown/Pink noise lọc thông thấp)
+    var bufferSize = audioCtx.sampleRate * 3;
+    var buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+    var data = buffer.getChannelData(0);
+    var lastOut = 0;
+    for (var i = 0; i < bufferSize; i++) {
+      var white = Math.random() * 2 - 1;
+      lastOut = (lastOut + 0.025 * white) / 1.025;
+      data[i] = lastOut * 2.4;
+    }
+
+    var noise = audioCtx.createBufferSource();
+    noise.buffer = buffer;
+    noise.loop = true;
+
+    var filter = audioCtx.createBiquadFilter();
+    filter.type = 'lowpass';
+    var cutoffPresets = [820, 620, 980];
+    filter.frequency.setValueAtTime(cutoffPresets[trackIndex % 3], now);
+
+    var rainGain = audioCtx.createGain();
+    rainGain.gain.setValueAtTime(0.45, now);
+
+    noise.connect(filter);
+    filter.connect(rainGain);
+    rainGain.connect(master);
+    noise.start(now);
+
+    // Hòa âm trầm ấm dịu mắt (tùy theo kênh 0/1/2)
+    var chords = [
+      [146.83, 220.0, 329.63], // D3 - A3 - E4
+      [130.81, 196.0, 246.94], // C3 - G3 - B3
+      [164.81, 246.94, 369.99] // E3 - B3 - F#4
+    ];
+    var freqs = chords[trackIndex % chords.length];
+    var sources = [noise];
+
+    freqs.forEach(function (hz, idx) {
+      var osc = audioCtx.createOscillator();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(hz, now);
+
+      var g = audioCtx.createGain();
+      g.gain.setValueAtTime(idx === 0 ? 0.14 : 0.075, now);
+
+      osc.connect(g);
+      g.connect(master);
+      osc.start(now);
+      sources.push(osc);
+    });
+
+    ambientNodes = { master: master, sources: sources };
+
+    ambientTimer = setInterval(function () {
+      ambientElapsed += 1;
+      if (ambientElapsed >= AMBIENT_DURATION) {
+        if (state.tracks.length > 1) {
+          loadTrack(state.currentIndex + 1, true);
+          return;
+        }
+        ambientElapsed = 0;
+      }
+      var elsNow = getEls();
+      if (elsNow.currentTime) elsNow.currentTime.textContent = formatTime(ambientElapsed);
+      if (elsNow.duration) elsNow.duration.textContent = formatTime(AMBIENT_DURATION);
+      if (elsNow.seekBar && !state.isSeeking) {
+        elsNow.seekBar.value = String((ambientElapsed / AMBIENT_DURATION) * 100);
+      }
+    }, 1000);
+
+    return true;
   }
 
   function renderUI() {
     var els = getEls();
     var track = state.tracks[state.currentIndex];
+    var hasMp3 = Boolean(track && track.url);
 
     if (els.trackTitle) {
-      els.trackTitle.textContent = track ? track.title : 'Chưa có bài hát';
+      els.trackTitle.textContent = track ? track.title : 'Mưa Đêm Thượng Hải';
     }
     if (els.trackSub) {
-      if (!track || !track.url) {
-        els.trackSub.textContent = 'Chưa gắn link MP3 — Chỉnh tại js/config.js';
-      } else {
-        els.trackSub.textContent = track.subtitle || 'Đang sẵn sàng phát';
-      }
+      els.trackSub.textContent = hasMp3
+        ? (track.subtitle || 'Đang phát từ liên kết')
+        : 'Tần số nền · Mưa đêm & hòa âm êm dịu';
     }
     if (els.playBtn) {
       els.playBtn.textContent = state.isPlaying ? '❚❚' : '▶';
@@ -69,6 +191,14 @@
     }
     if (els.toggleBtn) {
       els.toggleBtn.classList.toggle('is-playing', state.isPlaying);
+    }
+    if (els.heroBtn) {
+      els.heroBtn.classList.toggle('is-playing', state.isPlaying);
+    }
+    if (els.heroLabel) {
+      els.heroLabel.textContent = state.isPlaying
+        ? 'Đang phát · ' + (track ? track.title : 'Thượng Hải FM')
+        : 'Bật nhạc nền Thượng Hải';
     }
     if (els.loopBtn) {
       els.loopBtn.classList.toggle('is-active', state.isLoop);
@@ -84,7 +214,7 @@
         btn.className = 'radio-playlist-item' + (idx === state.currentIndex ? ' is-active' : '');
         btn.innerHTML =
           '<span>' + (idx === state.currentIndex && state.isPlaying ? '♪ ' : '') + item.title + '</span>' +
-          '<small>' + (item.url ? 'Sẵn sàng' : 'Chưa gắn link') + '</small>';
+          '<small>' + (item.url ? 'MP3' : 'Ambient') + '</small>';
         btn.addEventListener('click', function () {
           loadTrack(idx, true);
         });
@@ -92,6 +222,11 @@
         els.playlist.appendChild(li);
       });
     }
+
+    try {
+      sessionStorage.setItem('lm_radio_playing', state.isPlaying ? '1' : '0');
+      sessionStorage.setItem('lm_radio_track', String(state.currentIndex));
+    } catch (e) {}
   }
 
   function loadTrack(index, autoPlay) {
@@ -100,51 +235,61 @@
     var track = state.tracks[state.currentIndex];
 
     audio.pause();
+    stopAmbient();
+    ambientElapsed = 0;
     state.isPlaying = false;
 
     if (track && track.url) {
+      state.mode = 'mp3';
       audio.src = track.url;
       audio.load();
-      if (autoPlay) play();
     } else {
+      state.mode = 'ambient';
       audio.removeAttribute('src');
-      if (autoPlay) {
-        showToast('Chưa có link nhạc cho bài "' + track.title + '". Hãy dán link MP3 vào js/config.js.');
-      }
     }
-    renderUI();
+
+    if (autoPlay) play();
+    else renderUI();
   }
 
   function play() {
     var track = state.tracks[state.currentIndex];
-    if (!track || !track.url) {
-      showToast('Hãy thêm đường dẫn nhạc (.mp3) vào js/config.js để phát Radio.');
-      openPopover();
+    if (track && track.url) {
+      state.mode = 'mp3';
+      if (!audio.src) audio.src = track.url;
+      var promise = audio.play();
+      if (promise && typeof promise.then === 'function') {
+        promise
+          .then(function () {
+            state.isPlaying = true;
+            document.dispatchEvent(new CustomEvent('lm:radio-play'));
+            renderUI();
+          })
+          .catch(function () {
+            // Nếu MP3 lỗi, fallback sang Ambient dịu nhẹ
+            state.mode = 'ambient';
+            startAmbient(state.currentIndex);
+            state.isPlaying = true;
+            document.dispatchEvent(new CustomEvent('lm:radio-play'));
+            renderUI();
+          });
+      }
       return;
     }
 
-    if (!audio.src) {
-      audio.src = track.url;
-    }
-
-    var promise = audio.play();
-    if (promise && typeof promise.then === 'function') {
-      promise
-        .then(function () {
-          state.isPlaying = true;
-          document.dispatchEvent(new CustomEvent('lm:radio-play'));
-          renderUI();
-        })
-        .catch(function () {
-          state.isPlaying = false;
-          showToast('Trình duyệt đang chặn phát âm thanh hoặc link nhạc không hợp lệ.');
-          renderUI();
-        });
+    state.mode = 'ambient';
+    if (startAmbient(state.currentIndex)) {
+      state.isPlaying = true;
+      document.dispatchEvent(new CustomEvent('lm:radio-play'));
+      renderUI();
+    } else {
+      showToast('Trình duyệt không hỗ trợ Web Audio.');
     }
   }
 
   function pause() {
     audio.pause();
+    stopAmbient();
     state.isPlaying = false;
     renderUI();
   }
@@ -177,7 +322,9 @@
 
   document.addEventListener('DOMContentLoaded', function () {
     var cfg = (window.SITE_CONFIG && window.SITE_CONFIG.radio) || {};
-    state.tracks = Array.isArray(cfg.tracks) ? cfg.tracks : [];
+    state.tracks = Array.isArray(cfg.tracks) && cfg.tracks.length
+      ? cfg.tracks
+      : [{ title: 'Mưa Đêm Lục Gia Chủy', subtitle: 'Âm thanh nền mặc định', url: '' }];
 
     var els = getEls();
     if (els.stationTitle && cfg.stationName) {
@@ -201,14 +348,17 @@
         state.isSeeking = true;
       });
       els.seekBar.addEventListener('change', function () {
-        if (Number.isFinite(audio.duration) && audio.duration > 0) {
+        if (state.mode === 'mp3' && Number.isFinite(audio.duration) && audio.duration > 0) {
           audio.currentTime = (parseFloat(els.seekBar.value) / 100) * audio.duration;
+        } else {
+          ambientElapsed = Math.floor((parseFloat(els.seekBar.value) / 100) * AMBIENT_DURATION);
         }
         state.isSeeking = false;
       });
     }
 
     audio.addEventListener('timeupdate', function () {
+      if (state.mode !== 'mp3') return;
       var elsNow = getEls();
       if (!elsNow.seekBar) return;
       if (elsNow.currentTime) elsNow.currentTime.textContent = formatTime(audio.currentTime);
@@ -234,31 +384,27 @@
 
     document.addEventListener('lm:video-unmute', pause);
 
-    // Đóng popover khi bấm ra ngoài (loại trừ các nút chủ động mở Radio)
     document.addEventListener('click', function (e) {
       var elsNow = getEls();
       if (!elsNow.popover || elsNow.popover.hidden) return;
-      var gateMusicBtn = document.getElementById('gateStartMusicBtn');
-      var drawerRadioBtn = document.getElementById('drawerOpenRadioBtn');
-
+      var heroBtn = document.getElementById('gateStartMusicBtn');
       if (
         elsNow.popover.contains(e.target) ||
         (elsNow.toggleBtn && elsNow.toggleBtn.contains(e.target)) ||
-        (gateMusicBtn && gateMusicBtn.contains(e.target)) ||
-        (drawerRadioBtn && drawerRadioBtn.contains(e.target))
+        (heroBtn && heroBtn.contains(e.target))
       ) {
         return;
       }
       closePopover();
     });
 
-    if (state.tracks.length) loadTrack(0, false);
-    renderUI();
+    loadTrack(0, false);
   });
 
   window.RadioManager = {
     play: play,
     pause: pause,
+    togglePlay: togglePlay,
     open: openPopover,
     close: closePopover
   };

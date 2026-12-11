@@ -32,7 +32,7 @@
 </head>
 <body>
 
-  <!-- Lớp nền Video + Lụa đại dương / Ngọc trai -->
+  <!-- Lớp nền Video + Lụa biển + Canvas gợn sóng tương tác -->
   <div class="gate-backdrop" aria-hidden="true">
     <div class="gate-backdrop-silk"></div>
     <img id="gateBackdropImg" class="gate-backdrop-img is-hidden" alt="" />
@@ -47,9 +47,13 @@
       preload="metadata">
     </video>
     <div class="gate-backdrop-veil"></div>
+    <canvas id="oceanCanvas" class="ocean-canvas"></canvas>
   </div>
 
-  <!-- Thanh điều khiển trên cùng giống Gate Lâm Nhật Ngôn -->
+  <!-- Màn chuyển cảnh mượt khi bước vào tuyến -->
+  <div id="pageTransitionCurtain" class="page-curtain" aria-hidden="true"></div>
+
+  <!-- Thanh điều khiển trên cùng -->
   <header class="gate-topbar">
     <div class="gate-topbar-left">
       <a href="#" class="top-pill" data-config-link="mainWebsite" title="Về Website chính">
@@ -76,7 +80,9 @@
           class="top-pill top-pill--accent"
           aria-expanded="false"
           aria-controls="radioPopover">
-          <span class="radio-wave-dot" aria-hidden="true">♪</span>
+          <span class="eq-bars" aria-hidden="true">
+            <i></i><i></i><i></i>
+          </span>
           <span>Radio</span>
         </button>
 
@@ -95,8 +101,8 @@
               <span class="pearl-disc-core"></span>
             </div>
             <div class="radio-meta">
-              <p id="radioTrackTitle" class="radio-track-title">Chưa phát nhạc</p>
-              <p id="radioTrackSub" class="radio-track-sub">Chỉnh link MP3 tại js/config.js</p>
+              <p id="radioTrackTitle" class="radio-track-title">Đèn Đêm Sông Hoàng Phố</p>
+              <p id="radioTrackSub" class="radio-track-sub">Âm thanh nền tích hợp · Sẵn sàng phát</p>
             </div>
           </div>
 
@@ -112,7 +118,7 @@
               aria-label="Tiến độ phát nhạc" />
             <div class="radio-time-row">
               <span id="radioCurrentTime">0:00</span>
-              <span id="radioDuration">0:00</span>
+              <span id="radioDuration">3:00</span>
             </div>
           </div>
 
@@ -124,7 +130,7 @@
           </div>
 
           <div class="radio-playlist-wrap">
-            <p class="radio-playlist-label">Danh sách phát</p>
+            <p class="radio-playlist-label">Tần số phát</p>
             <ul id="radioPlaylist" class="radio-playlist"></ul>
           </div>
         </div>
@@ -142,80 +148,133 @@
     </div>
   </header>
 
-  <!-- Khối Gate chính giữa 1 màn hình -->
+  <!-- Khối trung tâm Gate -->
   <main class="gate-stage">
     <section class="gate-center" aria-labelledby="gateTitle">
 
       <p class="gate-location-badge">
         <span>凌漠</span>
-        <span aria-hidden="true">·</span>
+        <span class="badge-dot" aria-hidden="true"></span>
         <span>上海陆家嘴</span>
       </p>
 
-      <!-- Khung ảnh đại diện tròn (bấm vào để phóng to ảnh) -->
-      <button
-        type="button"
-        id="gateAvatarTrigger"
-        class="gate-avatar-wrap"
-        title="Xem ảnh chân dung"
-        aria-label="Xem ảnh chân dung Lăng Mạc">
-        <span class="gate-avatar-ring">
-          <img id="gatePortraitImg" class="gate-avatar-img is-hidden" alt="Lăng Mạc" />
-          <span id="gatePortraitPlaceholder" class="gate-avatar-fallback">
-            <span class="fallback-hanzi">凌</span>
+      <!-- Khung chân dung kèm 2 nút ngọc ẩn chữ (Ảnh & Video) -->
+      <div class="gate-avatar-stage">
+        <button
+          type="button"
+          id="gateAvatarTrigger"
+          class="gate-avatar-wrap"
+          title="Xem ảnh chân dung"
+          aria-label="Xem chân dung Lăng Mạc">
+          <span class="avatar-orbit" aria-hidden="true"></span>
+          <span class="gate-avatar-ring">
+            <img id="gatePortraitImg" class="gate-avatar-img is-hidden" alt="Lăng Mạc" />
+            <span id="gatePortraitPlaceholder" class="gate-avatar-fallback">
+              <span class="fallback-hanzi">凌</span>
+            </span>
           </span>
-        </span>
-        <span class="gate-avatar-tag">38F · Lăng Thị</span>
-      </button>
+          <span class="gate-avatar-tag">38F · Lăng Thị</span>
+        </button>
 
-      <p class="gate-ornament-role">♱ Thượng Hải · Tập Đoàn Lăng Thị · Lăng Thiếu ♱</p>
+        <!-- Nút icon gọn không chữ cho Ảnh & Video -->
+        <button
+          type="button"
+          id="avatarGalleryBtn"
+          class="avatar-jewel avatar-jewel--top"
+          title="Thư viện ảnh"
+          aria-label="Mở thư viện ảnh">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/>
+            <circle cx="9" cy="10" r="1.4"/>
+            <path d="m20.5 16-4.5-4.5-6.5 6.5"/>
+          </svg>
+        </button>
+
+        <button
+          type="button"
+          id="avatarVideoBtn"
+          class="avatar-jewel avatar-jewel--bottom"
+          title="Video giới thiệu"
+          aria-label="Mở video giới thiệu">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor" aria-hidden="true">
+            <path d="M8 6.2v11.6a.8.8 0 0 0 1.24.67l9.2-5.8a.8.8 0 0 0 0-1.34l-9.2-5.8A.8.8 0 0 0 8 6.2Z"/>
+          </svg>
+        </button>
+      </div>
+
+      <p class="gate-ornament-role">✦ Thượng Hải · Tập Đoàn Lăng Thị · Phó Tổng Giám Đốc ✦</p>
 
       <h1 id="gateTitle" class="gate-title">Lăng Mạc</h1>
 
-      <p class="gate-subtitle">✦ Líng Mò · Cổng chọn tuyến nhân vật ✦</p>
+      <p class="gate-subtitle">Líng Mò · Chọn tuyến hồ sơ</p>
 
       <blockquote class="gate-quote">
         “Sau lớp kính nửa viền mỏng và hương tuyết tùng lạnh,<br class="br-desktop" />
         là khoảng lặng sâu thẳm hơn cả mặt nước sông Hoàng Phố lúc về đêm.”
       </blockquote>
 
-      <!-- CHỌN 1 TRONG 2 TUYẾN (Mỗi tuyến mở 1 trang riêng) -->
+      <!-- 2 CỔNG CHỌN TUYẾN THIẾT KẾ LỤA KÍNH -->
       <div class="gate-routes" role="navigation" aria-label="Chọn tuyến trải nghiệm">
-        <a href="tuyen-co-dinh.html" class="gate-route-btn gate-route-btn--ocean">
-          <span class="route-btn-title">✦ Tuyến 01 · User Cố Định →</span>
-          <span class="route-btn-sub">Thiếu gia trở về · Cùng sinh ngày 15/04</span>
-        </a>
 
-        <a href="tuyen-tu-do.html" class="gate-route-btn gate-route-btn--pearl">
-          <span class="route-btn-title">✧ Tuyến 02 · User Tự Do →</span>
-          <span class="route-btn-sub">Thân phận tự do · Đối diện hai vị thiếu gia</span>
-        </a>
+        <!-- Tuyến 01: User Cố Định -->
+        <article class="route-portal route-portal--pearl" data-route-aura="pearl">
+          <span class="portal-sheen" aria-hidden="true"></span>
+          <a href="tuyen-co-dinh.html" class="route-portal-link" data-transition-link>
+            <div class="portal-top">
+              <span class="portal-num">壹</span>
+              <span class="portal-line" aria-hidden="true"></span>
+              <span class="portal-chip">15 · 04</span>
+            </div>
+            <h2 class="portal-title">Tuyến Cố Định</h2>
+            <p class="portal-whisper">Thiếu gia trở về · Cùng ngày sinh</p>
+            <div class="portal-action">
+              <span class="portal-enter">Bước vào hồ sơ</span>
+              <span class="portal-arrow" aria-hidden="true">→</span>
+            </div>
+          </a>
+          <a href="#" class="portal-ai-chip" data-config-link="aiStudioRoute1" title="Mở Tuyến 01 trên Google AI Studio">
+            ✦ AI Studio ↗
+          </a>
+        </article>
+
+        <!-- Tuyến 02: User Tự Do -->
+        <article class="route-portal route-portal--ocean" data-route-aura="ocean">
+          <span class="portal-sheen" aria-hidden="true"></span>
+          <a href="tuyen-tu-do.html" class="route-portal-link" data-transition-link>
+            <div class="portal-top">
+              <span class="portal-num">贰</span>
+              <span class="portal-line" aria-hidden="true"></span>
+              <span class="portal-chip">22 – 25</span>
+            </div>
+            <h2 class="portal-title">Tuyến Tự Do</h2>
+            <p class="portal-whisper">Thân phận tự do · Hai vị thiếu gia</p>
+            <div class="portal-action">
+              <span class="portal-enter">Bước vào hồ sơ</span>
+              <span class="portal-arrow" aria-hidden="true">→</span>
+            </div>
+          </a>
+          <a href="#" class="portal-ai-chip" data-config-link="aiStudioRoute2" title="Mở Tuyến 02 trên Google AI Studio">
+            ✧ AI Studio ↗
+          </a>
+        </article>
+
       </div>
 
-      <!-- Dải nút phụ gọn nhẹ (Radio, Video, Ảnh, Google AI Studio) -->
-      <div class="gate-utility-bar">
-        <button type="button" id="gateStartMusicBtn" class="utility-link">
-          <span aria-hidden="true">♪</span>
-          <span>Phát nhạc</span>
+      <!-- Dải tương tác tinh gọn: Bật nhạc & AI Studio (đã ẩn hoàn toàn chữ Video / Thư viện ảnh) -->
+      <div class="gate-footer-bar">
+        <button type="button" id="gateStartMusicBtn" class="ambient-pill">
+          <span class="eq-bars eq-bars--sm" id="heroEqBars" aria-hidden="true">
+            <i></i><i></i><i></i>
+          </span>
+          <span id="heroMusicLabel">Bật nhạc nền Thượng Hải</span>
         </button>
-        <span class="utility-sep" aria-hidden="true">·</span>
-        <button type="button" id="gateOpenVideoBtn" class="utility-link">
-          <span aria-hidden="true">🎬</span>
-          <span>Video</span>
-        </button>
-        <span class="utility-sep" aria-hidden="true">·</span>
-        <button type="button" id="gateOpenGalleryBtn" class="utility-link">
-          <span aria-hidden="true">🖼</span>
-          <span>Thư viện ảnh</span>
-        </button>
-        <span class="utility-sep" aria-hidden="true">·</span>
-        <a href="#" class="utility-link" data-config-link="aiStudioMain">
+
+        <a href="#" class="ambient-pill ambient-pill--ghost" data-config-link="aiStudioMain">
           <span aria-hidden="true">✦</span>
           <span>Google AI Studio ↗</span>
         </a>
       </div>
 
-      <!-- Sắc độ Colour Board nhỏ tinh tế -->
       <div class="gate-palette-mini" aria-label="Sắc độ chủ đạo">
         <span class="mini-dot mini-dot--deep" title="Deep Ocean #05275E"></span>
         <span class="mini-dot mini-dot--blue" title="Ocean Blue #0A5993"></span>
@@ -232,7 +291,7 @@
       <div class="modal-head">
         <div>
           <p class="modal-kicker">SHANGHAI · VIDEO ARCHIVE</p>
-          <h3 id="videoModalTitle" class="modal-title">Video Giới Thiệu Lăng Mạc</h3>
+          <h3 id="videoModalTitle" class="modal-title">Tư Liệu Hình Ảnh Động</h3>
         </div>
         <button type="button" id="videoModalClose" class="icon-btn" aria-label="Đóng video">×</button>
       </div>
@@ -241,12 +300,12 @@
     </div>
   </div>
 
-  <!-- MODAL PHÓNG TO ẢNH / THƯ VIỆN ẢNH -->
+  <!-- MODAL PHÓNG TO ẢNH -->
   <div id="lightboxModal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="lightboxTitle" hidden>
     <div class="modal-card modal-card--image">
       <div class="modal-head">
         <div>
-          <p id="lightboxSub" class="modal-kicker">THƯ VIỆN ẢNH</p>
+          <p id="lightboxSub" class="modal-kicker">TƯ LIỆU HÌNH ẢNH</p>
           <h3 id="lightboxTitle" class="modal-title">Lăng Mạc · Thượng Hải</h3>
         </div>
         <button type="button" id="lightboxClose" class="icon-btn" aria-label="Đóng ảnh">×</button>
@@ -260,11 +319,11 @@
     </div>
   </div>
 
-  <!-- THÔNG BÁO TOAST -->
   <div id="toastContainer" class="toast-container" aria-live="polite"></div>
 
   <script src="js/config.js"></script>
   <script src="js/theme.js"></script>
+  <script src="js/ambient.js"></script>
   <script src="js/radio.js"></script>
   <script src="js/media.js"></script>
   <script src="js/gate.js"></script>

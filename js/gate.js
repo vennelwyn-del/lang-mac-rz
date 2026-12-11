@@ -1,5 +1,5 @@
 /* ==========================================================================
-   GATE APP: HYDRATE CONFIG LINKS, AVATAR, RADIO/VIDEO/GALLERY & TOAST
+   GATE APP: HYDRATE LINKS, AVATAR JEWELS, ROUTE AURA & PAGE TRANSITION
    ========================================================================== */
 
 (function () {
@@ -27,7 +27,7 @@
       setTimeout(function () {
         if (el.parentNode) el.parentNode.removeChild(el);
       }, 260);
-    }, 3000);
+    }, 2800);
   }
 
   function hydrateLinks() {
@@ -68,30 +68,51 @@
     };
   }
 
+  function bindPortalEffects() {
+    var portals = document.querySelectorAll('.route-portal');
+    portals.forEach(function (card) {
+      var aura = card.getAttribute('data-route-aura');
+      card.addEventListener('pointerenter', function () {
+        if (aura) document.body.setAttribute('data-aura', aura);
+        if (window.AmbientCanvas) window.AmbientCanvas.pulse();
+      });
+      card.addEventListener('pointerleave', function () {
+        document.body.removeAttribute('data-aura');
+      });
+    });
+
+    // Chuyển trang mượt bằng màn sương đại dương
+    var curtain = document.getElementById('pageTransitionCurtain');
+    document.querySelectorAll('[data-transition-link]').forEach(function (link) {
+      link.addEventListener('click', function (e) {
+        if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+        var href = link.getAttribute('href');
+        if (!href || !curtain) return;
+        e.preventDefault();
+        curtain.classList.add('is-active');
+        setTimeout(function () {
+          window.location.href = href;
+        }, 320);
+      });
+    });
+
+    // Reset curtain nếu người dùng bấm Back trên iOS Safari
+    window.addEventListener('pageshow', function () {
+      if (curtain) curtain.classList.remove('is-active');
+    });
+  }
+
   function bindGateActions() {
     var musicBtn = document.getElementById('gateStartMusicBtn');
-    var videoBtn = document.getElementById('gateOpenVideoBtn');
-    var galleryBtn = document.getElementById('gateOpenGalleryBtn');
     var avatarBtn = document.getElementById('gateAvatarTrigger');
+    var jewelGalleryBtn = document.getElementById('avatarGalleryBtn');
+    var jewelVideoBtn = document.getElementById('avatarVideoBtn');
 
     if (musicBtn) {
       musicBtn.addEventListener('click', function () {
         if (window.RadioManager) {
-          window.RadioManager.open();
-          window.RadioManager.play();
+          window.RadioManager.togglePlay();
         }
-      });
-    }
-
-    if (videoBtn) {
-      videoBtn.addEventListener('click', function () {
-        if (window.MediaManager) window.MediaManager.openVideo();
-      });
-    }
-
-    if (galleryBtn) {
-      galleryBtn.addEventListener('click', function () {
-        if (window.MediaManager) window.MediaManager.openLightbox();
       });
     }
 
@@ -100,11 +121,24 @@
         if (window.MediaManager) window.MediaManager.openLightbox('gatePortrait');
       });
     }
+
+    if (jewelGalleryBtn) {
+      jewelGalleryBtn.addEventListener('click', function () {
+        if (window.MediaManager) window.MediaManager.openLightbox();
+      });
+    }
+
+    if (jewelVideoBtn) {
+      jewelVideoBtn.addEventListener('click', function () {
+        if (window.MediaManager) window.MediaManager.openVideo();
+      });
+    }
   }
 
   document.addEventListener('DOMContentLoaded', function () {
     hydrateLinks();
     hydrateAvatar();
+    bindPortalEffects();
     bindGateActions();
   });
 
