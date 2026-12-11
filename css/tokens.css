@@ -1,0 +1,107 @@
+/* ==========================================================================
+   COLOUR BOARD TOKENS: OCEAN DEPTHS • PEARL GLOW • TIMELESS ELEGANCE
+   ========================================================================== */
+
+:root {
+  /* Màu gốc từ Colour Board */
+  --deep-ocean: #05275E;
+  --deep-ocean-abyss: #031636;
+  --ocean-blue: #0A5993;
+  --ocean-blue-bright: #1672B6;
+  --pearl: #FAF6F0;
+  --pearl-warm: #F3ECE2;
+  --pearl-cream: #E8DFD3;
+  --ice-silver: #C6CFD9;
+  --ice-silver-soft: #E2E7EE;
+  --ice-silver-muted: #8E9CB0;
+
+  /* Typography */
+  --font-display: 'Cormorant Garamond', 'Noto Serif SC', Georgia, serif;
+  --font-body: 'Be Vietnam Pro', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-hanzi: 'Noto Serif SC', 'Songti SC', serif;
+
+  /* Safe area cho iPhone Notch / Dynamic Island & Android gesture bar */
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-left: env(safe-area-inset-left, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
+
+  /* Layout & Spacing */
+  --header-h: 64px;
+  --container-max: 1180px;
+  --radius-sm: 10px;
+  --radius-md: 18px;
+  --radius-lg: 26px;
+  --radius-pill: 999px;
+  --transition-smooth: 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+  --z-backdrop: 0;
+  --z-content: 10;
+  --z-header: 40;
+  --z-popover: 60;
+  --z-drawer: 80;
+  --z-modal: 100;
+  --z-toast: 120;
+}
+
+/* --------------------------------------------------------------------------
+   LIGHT MODE: PEARL GLOW (Ngọc trai ánh bạc & xanh biển sâu)
+   -------------------------------------------------------------------------- */
+:root,
+[data-theme="light"] {
+  --bg-page: #FAF6F0;
+  --bg-elevated: rgba(255, 252, 247, 0.84);
+  --bg-card: rgba(255, 253, 249, 0.78);
+  --bg-card-hover: rgba(255, 254, 251, 0.94);
+  --bg-header: rgba(250, 246, 240, 0.78);
+  --bg-subtle: rgba(198, 207, 217, 0.24);
+  --bg-veil: linear-gradient(
+    180deg,
+    rgba(250, 246, 240, 0.78) 0%,
+    rgba(243, 236, 226, 0.86) 55%,
+    rgba(250, 246, 240, 0.96) 100%
+  );
+
+  --text-primary: #05275E;
+  --text-secondary: #2B456B;
+  --text-muted: #5A6E88;
+  --text-on-ocean: #FAF6F0;
+
+  --border-glass: rgba(5, 39, 94, 0.12);
+  --border-silver: rgba(142, 156, 176, 0.38);
+  --shadow-soft: 0 14px 40px -12px rgba(5, 39, 94, 0.12);
+  --shadow-card: 0 18px 46px -18px rgba(5, 39, 94, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  --accent-primary: #0A5993;
+  --accent-deep: #05275E;
+  --pearl-sheen: linear-gradient(135deg, rgba(255, 255, 255, 0.85), rgba(232, 223, 211, 0.45), rgba(198, 207, 217, 0.35));
+}
+
+/* --------------------------------------------------------------------------
+   DARK MODE: OCEAN DEPTHS (Biển đêm sâu thẳm & ánh bạc băng)
+   -------------------------------------------------------------------------- */
+[data-theme="dark"] {
+  --bg-page: #031636;
+  --bg-elevated: rgba(5, 39, 94, 0.78);
+  --bg-card: rgba(6, 35, 84, 0.68);
+  --bg-card-hover: rgba(9, 49, 114, 0.82);
+  --bg-header: rgba(3, 22, 54, 0.78);
+  --bg-subtle: rgba(198, 207, 217, 0.1);
+  --bg-veil: linear-gradient(
+    180deg,
+    rgba(3, 22, 54, 0.72) 0%,
+    rgba(5, 39, 94, 0.78) 55%,
+    rgba(3, 20, 48, 0.94) 100%
+  );
+
+  --text-primary: #FAF6F0;
+  --text-secondary: #D4DCE6;
+  --text-muted: #9DB0C7;
+  --text-on-ocean: #FAF6F0;
+
+  --border-glass: rgba(198, 207, 217, 0.2);
+  --border-silver: rgba(198, 207, 217, 0.32);
+  --shadow-soft: 0 16px 44px -12px rgba(1, 10, 26, 0.65);
+  --shadow-card: 0 20px 54px -18px rgba(0, 8, 24, 0.75), inset 0 1px 0 rgba(198, 207, 217, 0.16);
+  --accent-primary: #1672B6;
+  --accent-deep: #0A5993;
+  --pearl-sheen: linear-gradient(135deg, rgba(10, 89, 147, 0.35), rgba(5, 39, 94, 0.6), rgba(198, 207, 217, 0.12));
+}
