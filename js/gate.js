@@ -3,6 +3,17 @@
    ========================================================================== */
 
 (function () {
+  function syncScrollLock() {
+    var videoModal = document.getElementById('videoModal');
+    var lightboxModal = document.getElementById('lightboxModal');
+    var drawer = document.getElementById('mobileDrawer');
+    var anyOpen =
+      (videoModal && !videoModal.hidden) ||
+      (lightboxModal && !lightboxModal.hidden) ||
+      (drawer && !drawer.hidden);
+    document.body.style.overflow = anyOpen ? 'hidden' : '';
+  }
+
   function showToast(message) {
     var container = document.getElementById('toastContainer');
     if (!container) return;
@@ -81,7 +92,7 @@
       drawer.hidden = false;
       backdrop.hidden = false;
       if (openBtn) openBtn.setAttribute('aria-expanded', 'true');
-      document.body.style.overflow = 'hidden';
+      syncScrollLock();
     }
 
     function closeDrawer() {
@@ -89,7 +100,7 @@
       drawer.hidden = true;
       backdrop.hidden = true;
       if (openBtn) openBtn.setAttribute('aria-expanded', 'false');
-      document.body.style.overflow = '';
+      syncScrollLock();
     }
 
     if (openBtn) openBtn.addEventListener('click', openDrawer);
@@ -168,6 +179,7 @@
   });
 
   window.GateApp = {
-    toast: showToast
+    toast: showToast,
+    syncScrollLock: syncScrollLock
   };
 })();

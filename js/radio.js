@@ -232,14 +232,23 @@
       }
     });
 
-    // Tự tạm dừng Radio nếu người dùng bật tiếng video nền hoặc mở video giới thiệu
     document.addEventListener('lm:video-unmute', pause);
 
-    // Đóng popover khi bấm ra ngoài
+    // Đóng popover khi bấm ra ngoài (loại trừ các nút chủ động mở Radio)
     document.addEventListener('click', function (e) {
       var elsNow = getEls();
       if (!elsNow.popover || elsNow.popover.hidden) return;
-      if (elsNow.popover.contains(e.target) || (elsNow.toggleBtn && elsNow.toggleBtn.contains(e.target))) return;
+      var gateMusicBtn = document.getElementById('gateStartMusicBtn');
+      var drawerRadioBtn = document.getElementById('drawerOpenRadioBtn');
+
+      if (
+        elsNow.popover.contains(e.target) ||
+        (elsNow.toggleBtn && elsNow.toggleBtn.contains(e.target)) ||
+        (gateMusicBtn && gateMusicBtn.contains(e.target)) ||
+        (drawerRadioBtn && drawerRadioBtn.contains(e.target))
+      ) {
+        return;
+      }
       closePopover();
     });
 

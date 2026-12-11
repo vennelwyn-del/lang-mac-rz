@@ -8,6 +8,11 @@
   box-sizing: border-box;
 }
 
+/* Đảm bảo thuộc tính hidden không bao giờ bị display: flex/grid ghi đè */
+[hidden] {
+  display: none !important;
+}
+
 html {
   font-size: 16px;
   scroll-behavior: smooth;
@@ -76,7 +81,6 @@ code {
   display: none !important;
 }
 
-/* Container tương thích Notch / Safe Area trên iPhone nằm ngang */
 .container {
   width: 100%;
   max-width: var(--container-max);
@@ -85,13 +89,11 @@ code {
   padding-right: max(20px, var(--safe-right));
 }
 
-/* Focus chuẩn bàn phím */
 :focus-visible {
   outline: 2px solid var(--accent-primary);
   outline-offset: 2px;
 }
 
-/* Thanh cuộn tinh tế cho Desktop */
 @media (pointer: fine) {
   ::-webkit-scrollbar {
     width: 8px;
@@ -110,7 +112,6 @@ code {
   }
 }
 
-/* Ẩn/hiện theo kích thước màn hình */
 .show-md {
   display: none !important;
 }

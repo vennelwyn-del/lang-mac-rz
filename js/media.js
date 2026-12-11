@@ -12,7 +12,21 @@
     }
   }
 
-  // Chuyển link YouTube (watch / youtu.be / shorts) thành link embed an toàn
+  function syncScrollLock() {
+    if (window.GateApp && typeof window.GateApp.syncScrollLock === 'function') {
+      window.GateApp.syncScrollLock();
+      return;
+    }
+    var videoModal = document.getElementById('videoModal');
+    var lightboxModal = document.getElementById('lightboxModal');
+    var drawer = document.getElementById('mobileDrawer');
+    var anyOpen =
+      (videoModal && !videoModal.hidden) ||
+      (lightboxModal && !lightboxModal.hidden) ||
+      (drawer && !drawer.hidden);
+    document.body.style.overflow = anyOpen ? 'hidden' : '';
+  }
+
   function parseVideoSource(rawUrl) {
     if (!rawUrl || typeof rawUrl !== 'string') return null;
     var url = rawUrl.trim();
@@ -31,7 +45,6 @@
     };
   }
 
-  // Khởi tạo Video nền và Ảnh nền Gate
   function initBackdropMedia() {
     var cfg = window.SITE_CONFIG || {};
     var mediaCfg = cfg.media || {};
@@ -80,7 +93,6 @@
       });
     }
 
-    // Tự động tắt tiếng video nền nếu người dùng bật Radio FM
     document.addEventListener('lm:radio-play', function () {
       if (videoEl && !videoEl.muted) {
         videoEl.muted = true;
@@ -88,7 +100,6 @@
       }
     });
 
-    // Tiết kiệm pin trên iOS/Android khi ẩn tab
     document.addEventListener('visibilitychange', function () {
       if (!videoEl || !mediaCfg.gateBgVideo) return;
       if (document.hidden) videoEl.pause();
@@ -96,7 +107,6 @@
     });
   }
 
-  // Modal Video Giới Thiệu
   function openVideoModal() {
     var modal = document.getElementById('videoModal');
     var stage = document.getElementById('videoModalStage');
@@ -136,7 +146,7 @@
     }
 
     modal.hidden = false;
-    document.body.style.overflow = 'hidden';
+    syncScrollLock();
   }
 
   function closeVideoModal() {
@@ -145,10 +155,9 @@
     if (!modal) return;
     modal.hidden = true;
     if (stage) stage.innerHTML = '';
-    document.body.style.overflow = '';
+    syncScrollLock();
   }
 
-  // Thư viện ảnh & Lightbox
   function collectGallery() {
     var imgCfg = (window.SITE_CONFIG && window.SITE_CONFIG.images) || {};
     var rawList = Array.isArray(imgCfg.gallery) ? imgCfg.gallery : [];
@@ -166,7 +175,6 @@
         return Boolean(item.url);
       });
 
-    // Nếu người dùng chỉ điền ảnh chính mà chưa điền gallery
     if (!galleryItems.length) {
       [
         { title: 'Lăng Mạc · Chân dung chính', subtitle: 'Cổng Gate', url: imgCfg.gatePortrait },
@@ -234,7 +242,7 @@
     var modal = document.getElementById('lightboxModal');
     if (modal) {
       modal.hidden = false;
-      document.body.style.overflow = 'hidden';
+      syncScrollLock();
     }
   }
 
@@ -242,7 +250,7 @@
     var modal = document.getElementById('lightboxModal');
     if (!modal) return;
     modal.hidden = true;
-    document.body.style.overflow = '';
+    syncScrollLock();
   }
 
   document.addEventListener('DOMContentLoaded', function () {
