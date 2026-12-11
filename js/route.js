@@ -1,5 +1,5 @@
 /* ==========================================================================
-   ROUTE ENGINE: MEDIA SLOTS, 3D TILT, SCENT MIX, VOICE SAMPLES, WECHAT & BUILDER
+   ROUTE ENGINE: DRAWER PC/MOBILE, MEDIA SLOTS, 3D TILT, VOICE SAMPLES & BUILDER
    ========================================================================== */
 
 (function () {
@@ -194,7 +194,6 @@
     }, 920);
   }
 
-  // Tìm ảnh linh hoạt trong window.SITE_CONFIG.images (hỗ trợ cả khóa phẳng lẫn lồng nhau)
   function resolveImageUrl(keys) {
     var imgs = (window.SITE_CONFIG && window.SITE_CONFIG.images) || {};
     var list = Array.isArray(keys) ? keys : [keys];
@@ -213,7 +212,6 @@
     return '';
   }
 
-  // Mở Lightbox trực tiếp cho bất kỳ khung ảnh nào (kể cả ảnh địa điểm / ngoại hình chưa nằm trong gallery[])
   function openCustomLightbox(url, title, subtitle, fallbackConfigKey) {
     if (!url) {
       if (window.MediaManager && fallbackConfigKey) {
@@ -289,7 +287,6 @@
       }
     });
 
-    // 1. Ảnh chân dung chính của tuyến
     var heroKeys = isFreeRoute ? ['route2Banner', 'gatePortrait'] : ['route1Banner', 'gatePortrait'];
     var heroUrl = resolveImageUrl(heroKeys);
     var heroImg = document.getElementById('routePortraitImg');
@@ -308,7 +305,6 @@
       });
     }
 
-    // 2. Ảnh chi tiết ngoại hình nhân vật
     var appUrl = resolveImageUrl(['charAppearance', 'appearance', 'appearanceDetail', 'gatePortrait']);
     var appImg = document.getElementById('appearanceSlotImg');
     var appFallback = document.getElementById('appearanceSlotFallback');
@@ -321,10 +317,8 @@
       });
     }
 
-    // 3. Ảnh địa điểm đầu tiên (Tầng 38)
     updateLocationPanel('office');
 
-    // 4. Ảnh avatar các NPC
     document.querySelectorAll('[data-npc-avatar]').forEach(function (box) {
       var npcKey = box.getAttribute('data-npc-avatar');
       var npcUrl = resolveImageUrl([npcKey, 'npc' + npcKey.charAt(0).toUpperCase() + npcKey.slice(1)]);
@@ -458,6 +452,7 @@
 
   function initDrawerAndTransitions() {
     var openBtn = document.getElementById('mobileMenuBtn');
+    var sideTabBtn = document.getElementById('sideDrawerTab');
     var closeBtn = document.getElementById('mobileDrawerClose');
     var drawer = document.getElementById('mobileDrawer');
     var backdrop = document.getElementById('mobileDrawerBackdrop');
@@ -467,6 +462,7 @@
       drawer.hidden = false;
       backdrop.hidden = false;
       if (openBtn) openBtn.setAttribute('aria-expanded', 'true');
+      if (sideTabBtn) sideTabBtn.setAttribute('aria-expanded', 'true');
       syncScrollLock();
     }
 
@@ -475,14 +471,21 @@
       drawer.hidden = true;
       backdrop.hidden = true;
       if (openBtn) openBtn.setAttribute('aria-expanded', 'false');
+      if (sideTabBtn) sideTabBtn.setAttribute('aria-expanded', 'false');
       syncScrollLock();
     }
 
     if (openBtn) openBtn.addEventListener('click', openDrawer);
+    if (sideTabBtn) sideTabBtn.addEventListener('click', openDrawer);
     if (closeBtn) closeBtn.addEventListener('click', closeDrawer);
     if (backdrop) backdrop.addEventListener('click', closeDrawer);
+
     document.querySelectorAll('[data-close-drawer]').forEach(function (item) {
       item.addEventListener('click', closeDrawer);
+    });
+
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') closeDrawer();
     });
 
     var curtain = document.getElementById('pageTransitionCurtain');
@@ -506,7 +509,6 @@
   }
 
   function initInteractiveTabs() {
-    // 1. Thói quen
     var habitBtns = document.querySelectorAll('.habit-tab');
     var habitBox = document.getElementById('habitDisplay');
     habitBtns.forEach(function (btn) {
@@ -523,7 +525,6 @@
       });
     });
 
-    // 2. Trang phục
     var styleBtns = document.querySelectorAll('.style-btn');
     var styleBox = document.getElementById('styleDisplay');
     styleBtns.forEach(function (btn) {
@@ -536,7 +537,6 @@
       });
     });
 
-    // 3. Mùi hương
     var scentBtns = document.querySelectorAll('.scent-pill');
     var scentLabel = document.getElementById('scentActiveLabel');
     var scentFill = document.getElementById('scentBarFill');
@@ -553,7 +553,6 @@
       });
     });
 
-    // 4. Địa điểm
     var locBtns = document.querySelectorAll('.loc-tab');
     locBtns.forEach(function (btn) {
       btn.addEventListener('click', function () {
@@ -564,7 +563,6 @@
       });
     });
 
-    // 5. Copy lệnh nhanh
     document.querySelectorAll('[data-copy-cmd]').forEach(function (btn) {
       btn.addEventListener('click', function () {
         var cmd = btn.getAttribute('data-copy-cmd');
@@ -573,7 +571,6 @@
     });
   }
 
-  // ---- VOICE MẪU (MP3 TỪ CONFIG HOẶC GIỌNG ĐỌC TRÌNH DUYỆT) ----
   function stopActiveVoice() {
     if (currentVoiceAudio) {
       currentVoiceAudio.pause();
@@ -640,7 +637,6 @@
           return;
         }
 
-        // Thử giọng tiếng Việt của trình duyệt nếu chưa gắn file MP3
         if (window.speechSynthesis && text) {
           var list = window.speechSynthesis.getVoices() || [];
           var viVoice = list.find(function (v) {
@@ -660,7 +656,6 @@
           }
         }
 
-        // Fallback nhẹ nếu thiết bị chưa có giọng đọc tiếng Việt & chưa gắn MP3
         showToast('Chưa gắn file voice MP3 cho mẫu này — Bạn có thể dán link vào js/config.js.');
         setTimeout(stopActiveVoice, 1800);
       });
@@ -669,7 +664,6 @@
     document.addEventListener('lm:radio-play', stopActiveVoice);
   }
 
-  // ---- MÔ PHỎNG TIN NHẮN PHONG CÁCH LĂNG MẠC ----
   function initWechatSim() {
     var chips = document.querySelectorAll('.wechat-chip');
     var logEl = document.getElementById('wechatLog');
@@ -725,7 +719,6 @@
     });
   }
 
-  // ---- TRÌNH TẠO MẪU HỒ SƠ TURN 0 ----
   function buildProfileTemplate(useBlank) {
     function val(id, fallback) {
       if (useBlank) return fallback;
@@ -925,15 +918,9 @@
       var maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
       var ratio = Math.min(1, Math.max(0, scrollY / maxScroll));
 
-      if (headerBar) {
-        headerBar.style.width = (ratio * 100).toFixed(1) + '%';
-      }
-      if (ringProg) {
-        ringProg.style.strokeDashoffset = (CIRCUMFERENCE * (1 - ratio)).toFixed(1);
-      }
-      if (backBtn) {
-        backBtn.hidden = scrollY < 320;
-      }
+      if (headerBar) headerBar.style.width = (ratio * 100).toFixed(1) + '%';
+      if (ringProg) ringProg.style.strokeDashoffset = (CIRCUMFERENCE * (1 - ratio)).toFixed(1);
+      if (backBtn) backBtn.hidden = scrollY < 320;
 
       var currentId = '';
       sections.forEach(function (sec) {
@@ -990,4 +977,4 @@
 
   window.RouteApp = api;
   window.GateApp = api;
-})();  
+})();

@@ -55,25 +55,22 @@
   <!-- Màn chuyển trang mượt -->
   <div id="pageTransitionCurtain" class="page-curtain" aria-hidden="true"></div>
 
-  <!-- HEADER CỐ ĐỊNH TRÊN CÙNG -->
+  <!-- HEADER CÂN ĐỐI GIỐNG ẢNH MẪU -->
   <header class="site-header">
     <div class="header-inner">
       <div class="header-left">
-        <a href="index.html" class="nav-pill nav-pill--ghost" data-transition-link title="Quay lại Cổng chọn tuyến">
-          <span aria-hidden="true">←</span>
-          <span>Cổng Tuyến</span>
+        <a href="#" class="nav-pill nav-pill--ghost hide-sm" data-config-link="mainWebsite" title="Về Website chính">
+          <span aria-hidden="true">≺✦</span>
+          <span>Website chính</span>
         </a>
 
-        <a href="#topHero" class="brand-mark hide-xs" aria-label="Đầu trang Tuyến 01">
-          <span class="brand-seal" aria-hidden="true">壹</span>
-          <span class="brand-text">
-            <span class="brand-name">Lăng Mạc</span>
-            <span class="brand-sub">Tuyến 01 · Cố Định</span>
-          </span>
+        <a href="index.html" class="nav-pill nav-pill--ghost" data-transition-link title="Quay lại Cổng chọn tuyến">
+          <span aria-hidden="true">⌖</span>
+          <span>Cổng Gate</span>
         </a>
       </div>
 
-      <!-- Mục lục gọn cho Desktop (>= 1180px) -->
+      <!-- Mục lục giữa 1 hàng trên Desktop -->
       <nav class="route-nav hide-lg" aria-label="Mục lục hồ sơ">
         <a href="#ho-so" class="route-nav-link">Hồ sơ</a>
         <a href="#dien-mao" class="route-nav-link">Diện mạo</a>
@@ -84,11 +81,6 @@
       </nav>
 
       <div class="header-right">
-        <a href="#" class="nav-pill nav-pill--ghost hide-md" data-config-link="mainWebsite" title="Về Website chính">
-          <span aria-hidden="true">≺✦</span>
-          <span class="hide-lg">Website</span>
-        </a>
-
         <!-- Radio FM -->
         <div class="radio-anchor">
           <button
@@ -99,6 +91,7 @@
             aria-controls="radioPopover">
             <span class="eq-bars" aria-hidden="true"><i></i><i></i><i></i></span>
             <span>Radio</span>
+            <span aria-hidden="true">▾</span>
           </button>
 
           <div id="radioPopover" class="radio-popover" role="dialog" aria-label="Thượng Hải FM Radio" hidden>
@@ -153,38 +146,50 @@
         <button
           type="button"
           id="themeToggleBtn"
-          class="nav-pill nav-pill--ghost"
+          class="nav-pill nav-pill--ghost nav-pill--icon"
           aria-pressed="false"
           title="Chuyển chế độ Sáng / Tối">
           <span id="themeToggleIcon" aria-hidden="true">☾</span>
-          <span id="themeToggleText" class="hide-md">Chế độ Tối</span>
         </button>
 
         <a href="#" class="nav-pill nav-pill--ocean hide-md" data-config-link="aiStudioRoute1">
           <span>✦ AI Studio ↗</span>
         </a>
 
+        <!-- Nút 3 gạch luôn hiện trên cả Laptop/PC & Điện thoại -->
         <button
           type="button"
           id="mobileMenuBtn"
-          class="icon-btn show-lg"
+          class="icon-btn"
           aria-expanded="false"
           aria-controls="mobileDrawer"
-          aria-label="Mở menu điều hướng">
+          title="Mở mục lục chuyển nhanh"
+          aria-label="Mở mục lục điều hướng">
           ≡
         </button>
       </div>
     </div>
 
-    <!-- Thanh tiến độ đọc -->
     <div class="scroll-progress-track" aria-hidden="true">
       <span id="scrollProgressBar" class="scroll-progress-bar"></span>
     </div>
   </header>
 
-  <!-- NGĂN KÉO MENU MOBILE (iOS / ANDROID) -->
+  <!-- THẺ TAB 3 GẠCH CỐ ĐỊNH BÊN CẠNH PHẢI TRÊN LAPTOP/PC -->
+  <button
+    type="button"
+    id="sideDrawerTab"
+    class="side-drawer-tab"
+    aria-expanded="false"
+    aria-controls="mobileDrawer"
+    title="Mở nhanh mục lục chuyển vùng">
+    <span class="side-tab-bars" aria-hidden="true">≡</span>
+    <span class="side-tab-text">Mục lục</span>
+  </button>
+
+  <!-- NGĂN KÉO MỤC LỤC (DÙNG CHO CẢ PC & MOBILE) -->
   <div id="mobileDrawerBackdrop" class="drawer-backdrop" hidden></div>
-  <aside id="mobileDrawer" class="mobile-drawer" aria-label="Menu điều hướng di động" hidden>
+  <aside id="mobileDrawer" class="mobile-drawer" aria-label="Mục lục điều hướng nhanh" hidden>
     <div class="drawer-head">
       <div class="drawer-brand">
         <span class="brand-seal" aria-hidden="true">壹</span>
@@ -193,17 +198,18 @@
           <p class="drawer-subtitle">User Cố Định · Thượng Hải</p>
         </div>
       </div>
-      <button type="button" id="mobileDrawerClose" class="icon-btn" aria-label="Đóng menu">×</button>
+      <button type="button" id="mobileDrawerClose" class="icon-btn" aria-label="Đóng mục lục">×</button>
     </div>
 
     <nav class="drawer-links">
-      <a href="#ho-so" class="drawer-item" data-close-drawer><span>壹 · Hồ Sơ &amp; Khí Chất</span><span>↓</span></a>
-      <a href="#dien-mao" class="drawer-item" data-close-drawer><span>贰 · Diện Mạo &amp; Ảnh Minh Họa</span><span>↓</span></a>
-      <a href="#khong-gian" class="drawer-item" data-close-drawer><span>叁 · Không Gian &amp; Địa Điểm</span><span>↓</span></a>
-      <a href="#nhan-vat" class="drawer-item" data-close-drawer><span>肆 · Nhân Vật Bề Mặt</span><span>↓</span></a>
-      <a href="#giong-thoai" class="drawer-item" data-close-drawer><span>伍 · Voice Mẫu &amp; WeChat</span><span>↓</span></a>
-      <a href="#khoi-tao" class="drawer-item" data-close-drawer><span>陆 · Tạo Hồ Sơ Khởi Tạo</span><span>↓</span></a>
-      <a href="tuyen-tu-do.html" class="drawer-item" data-transition-link><span>Chuyển sang Tuyến 02: Tự Do</span><span>→</span></a>
+      <a href="#topHero" class="drawer-item" data-close-drawer><span>00 · Đầu Trang &amp; Tổng Quan</span><span>↑</span></a>
+      <a href="#ho-so" class="drawer-item" data-close-drawer><span>壹 · Hồ Sơ &amp; Khí Chất</span><span>→</span></a>
+      <a href="#dien-mao" class="drawer-item" data-close-drawer><span>贰 · Diện Mạo &amp; Ảnh Minh Họa</span><span>→</span></a>
+      <a href="#khong-gian" class="drawer-item" data-close-drawer><span>叁 · Không Gian &amp; Địa Điểm</span><span>→</span></a>
+      <a href="#nhan-vat" class="drawer-item" data-close-drawer><span>肆 · Nhân Vật Bề Mặt</span><span>→</span></a>
+      <a href="#giong-thoai" class="drawer-item" data-close-drawer><span>伍 · Voice Mẫu &amp; WeChat</span><span>→</span></a>
+      <a href="#khoi-tao" class="drawer-item" data-close-drawer><span>陆 · Tạo Hồ Sơ Khởi Tạo</span><span>→</span></a>
+      <a href="tuyen-tu-do.html" class="drawer-item" data-transition-link><span>Chuyển sang Tuyến 02: Tự Do</span><span>⇄</span></a>
     </nav>
 
     <div class="drawer-footer">
@@ -214,7 +220,7 @@
         ✦ Google AI Studio (Tuyến 1) ↗
       </a>
       <a href="index.html" class="btn btn-ghost btn-full" data-transition-link>
-        ← Quay về Cổng Chọn Tuyến
+        ⌖ Quay về Cổng Gate
       </a>
       <a href="#" class="btn btn-ghost btn-full" data-config-link="mainWebsite">
         ≺✦ Về Website Chính
@@ -229,7 +235,6 @@
     <section class="route-hero">
       <div class="container route-hero-grid">
 
-        <!-- Cột trái: Thẻ chân dung 3D -->
         <div class="hero-portrait-col reveal-up">
           <div class="hero-card-frame" id="heroCardFrame">
             <div class="hero-img-box">
@@ -258,7 +263,6 @@
           </div>
         </div>
 
-        <!-- Cột phải: Giới thiệu -->
         <div class="hero-info-col reveal-up">
           <div class="route-badge-row">
             <span class="route-kicker-pill">✦ TUYẾN 01 · USER CỐ ĐỊNH</span>
@@ -378,7 +382,6 @@
             <span class="card-tag">ẢNH MINH HỌA NGOẠI HÌNH</span>
             <h3>Ánh Bạc &amp; Tím Khói</h3>
 
-            <!-- Ô gắn ảnh chi tiết ngoại hình từ js/config.js -->
             <div class="media-slot-box media-slot-box--tall">
               <img id="appearanceSlotImg" class="media-slot-img is-hidden" alt="Minh họa ngoại hình Lăng Mạc" />
               <div id="appearanceSlotFallback" class="media-slot-fallback">
@@ -421,7 +424,6 @@
               </p>
             </div>
 
-            <!-- Bộ chọn tương tác 3 tầng mùi hương -->
             <div class="scent-meter">
               <div class="scent-head">
                 <span>Tầng hương đặc trưng</span>
@@ -487,7 +489,6 @@
               </p>
             </div>
 
-            <!-- Ô gắn ảnh từng địa điểm / nhà ở từ js/config.js -->
             <div class="media-slot-box">
               <img id="locSlotImg" class="media-slot-img is-hidden" alt="Hình ảnh địa điểm" />
               <div id="locSlotFallback" class="media-slot-fallback">
@@ -587,7 +588,6 @@
           <p class="section-lead">Nghe thử ngữ điệu thoại (hỗ trợ gắn file voice tại js/config.js) và thử nhắn tin với Lăng Mạc.</p>
         </header>
 
-        <!-- 3 Thẻ Voice Mẫu -->
         <div class="voice-grid-3">
           <article class="voice-card glass-card reveal-up">
             <div>
@@ -638,7 +638,6 @@
           </article>
         </div>
 
-        <!-- Mô phỏng nhắn tin WeChat với Lăng Mạc -->
         <div class="wechat-sim glass-card reveal-up">
           <div>
             <span class="card-tag">TƯƠNG TÁC · MÔ PHỎNG TIN NHẮN</span>
@@ -664,7 +663,6 @@
           </div>
         </div>
 
-        <!-- Lệnh gõ nhanh -->
         <div class="commands-bar glass-card reveal-up">
           <div class="cmd-intro">
             <h3>Lệnh Gõ Nhanh Khi Nhập Vai</h3>
@@ -792,13 +790,12 @@
 
   </main>
 
-  <!-- CHÂN TRANG -->
   <footer class="route-footer">
     <div class="container route-footer-inner">
       <p class="footer-tagline">OCEAN DEPTHS · PEARL GLOW · TIMELESS ELEGANCE</p>
       <p class="footer-title">Tuyến 01: User Cố Định — Lăng Mạc (凌漠)</p>
       <div class="footer-nav">
-        <a href="index.html" data-transition-link>← Cổng Chọn Tuyến</a>
+        <a href="index.html" data-transition-link>⌖ Cổng Gate</a>
         <span>·</span>
         <a href="tuyen-tu-do.html" data-transition-link>Sang Tuyến 02: User Tự Do →</a>
         <span>·</span>
@@ -807,7 +804,6 @@
     </div>
   </footer>
 
-  <!-- NÚT LÊN ĐẦU TRANG CÓ VÒNG PHẦN TRĂM -->
   <button type="button" id="backToTopBtn" class="back-to-top" aria-label="Lên đầu trang" hidden>
     <svg class="top-ring-svg" viewBox="0 0 48 48" aria-hidden="true">
       <circle class="top-ring-bg" cx="24" cy="24" r="20" />
@@ -816,7 +812,6 @@
     <span aria-hidden="true">↑</span>
   </button>
 
-  <!-- MODAL PHÓNG TO ẢNH -->
   <div id="lightboxModal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="lightboxTitle" hidden>
     <div class="modal-card modal-card--image">
       <div class="modal-head">
