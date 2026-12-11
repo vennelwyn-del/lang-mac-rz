@@ -8,7 +8,6 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <title>Lăng Mạc (凌漠) — Cổng Chọn Tuyến | Thượng Hải</title>
 
-  <!-- Chống nháy màn hình khi tải lại ở chế độ Dark Mode -->
   <script>
     (function () {
       try {
@@ -22,12 +21,10 @@
     })();
   </script>
 
-  <!-- Google Fonts hỗ trợ chuẩn tiếng Việt + Hán tự (凌漠) -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,300;0,400;0,500;0,600;1,400&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,400;1,600&family=Noto+Serif+SC:wght@400;600&display=swap" rel="stylesheet" />
 
-  <!-- CSS tách từng module riêng -->
   <link rel="stylesheet" href="css/tokens.css" />
   <link rel="stylesheet" href="css/base.css" />
   <link rel="stylesheet" href="css/components.css" />
@@ -50,495 +47,184 @@
       preload="metadata">
     </video>
     <div class="gate-backdrop-veil"></div>
-    <div class="ocean-shimmer-layer"></div>
   </div>
 
-  <!-- Thanh điều hướng trên cùng -->
-  <header class="site-header">
-    <div class="header-inner">
-      <div class="header-left">
-        <a href="index.html" class="brand-mark" aria-label="Trang cổng Lăng Mạc">
-          <span class="brand-seal" aria-hidden="true">凌</span>
-          <span class="brand-text">
-            <span class="brand-name">Lăng Mạc</span>
-            <span class="brand-sub">凌漠 · Thượng Hải</span>
-          </span>
-        </a>
+  <!-- Thanh điều khiển trên cùng giống Gate Lâm Nhật Ngôn -->
+  <header class="gate-topbar">
+    <div class="gate-topbar-left">
+      <a href="#" class="top-pill" data-config-link="mainWebsite" title="Về Website chính">
+        <span aria-hidden="true">≺✦</span>
+        <span class="pill-text">Website chính</span>
+      </a>
+    </div>
 
-        <a
-          href="#"
-          class="nav-pill nav-pill--ghost hide-sm"
-          data-config-link="mainWebsite"
-          title="Về Website chính">
-          <span aria-hidden="true">≺✦</span>
-          <span>Website chính</span>
-        </a>
-      </div>
+    <div class="gate-topbar-right">
+      <button
+        type="button"
+        id="videoSoundToggle"
+        class="top-pill"
+        aria-pressed="false"
+        title="Bật hoặc tắt tiếng video nền">
+        <span id="videoSoundIcon" aria-hidden="true">▶</span>
+        <span id="videoSoundLabel">Tiếng video: Tắt</span>
+      </button>
 
-      <div class="header-right">
-        <!-- Bật / Tắt tiếng video nền -->
+      <div class="radio-anchor">
         <button
           type="button"
-          id="videoSoundToggle"
-          class="nav-pill nav-pill--ghost"
-          aria-pressed="false"
-          title="Bật hoặc tắt tiếng video nền">
-          <span id="videoSoundIcon" aria-hidden="true">▶</span>
-          <span id="videoSoundLabel" class="hide-xs">Tiếng video: Tắt</span>
+          id="radioToggleBtn"
+          class="top-pill top-pill--accent"
+          aria-expanded="false"
+          aria-controls="radioPopover">
+          <span class="radio-wave-dot" aria-hidden="true">♪</span>
+          <span>Radio</span>
         </button>
 
-        <!-- Nút mở Radio FM -->
-        <div class="radio-anchor">
-          <button
-            type="button"
-            id="radioToggleBtn"
-            class="nav-pill nav-pill--pearl"
-            aria-expanded="false"
-            aria-controls="radioPopover">
-            <span class="radio-wave-dot" aria-hidden="true">♪</span>
-            <span>Radio</span>
-            <span class="caret" aria-hidden="true">▾</span>
-          </button>
-
-          <!-- Bảng điều khiển Radio FM -->
-          <div id="radioPopover" class="radio-popover" role="dialog" aria-label="Thượng Hải FM Radio" hidden>
-            <div class="radio-popover-head">
-              <div>
-                <p class="radio-kicker">✦ THƯỢNG HẢI FM · RADIO</p>
-                <p id="radioStationTitle" class="radio-station">Lục Gia Chủy Đêm Mưa</p>
-              </div>
-              <button type="button" id="radioCloseBtn" class="icon-btn" aria-label="Đóng Radio">×</button>
+        <!-- Popover Radio FM -->
+        <div id="radioPopover" class="radio-popover" role="dialog" aria-label="Thượng Hải FM Radio" hidden>
+          <div class="radio-popover-head">
+            <div>
+              <p class="radio-kicker">✦ THƯỢNG HẢI FM · RADIO</p>
+              <p id="radioStationTitle" class="radio-station">Lục Gia Chủy Đêm Mưa</p>
             </div>
+            <button type="button" id="radioCloseBtn" class="icon-btn" aria-label="Đóng Radio">×</button>
+          </div>
 
-            <div class="radio-now-playing">
-              <div class="pearl-disc" id="radioDisc" aria-hidden="true">
-                <span class="pearl-disc-core"></span>
-              </div>
-              <div class="radio-meta">
-                <p id="radioTrackTitle" class="radio-track-title">Chưa phát nhạc</p>
-                <p id="radioTrackSub" class="radio-track-sub">Chỉnh danh sách nhạc tại js/config.js</p>
-              </div>
+          <div class="radio-now-playing">
+            <div class="pearl-disc" id="radioDisc" aria-hidden="true">
+              <span class="pearl-disc-core"></span>
             </div>
-
-            <div class="radio-progress-wrap">
-              <input
-                type="range"
-                id="radioSeekBar"
-                class="radio-seek"
-                min="0"
-                max="100"
-                value="0"
-                step="0.1"
-                aria-label="Tiến độ phát nhạc" />
-              <div class="radio-time-row">
-                <span id="radioCurrentTime">0:00</span>
-                <span id="radioDuration">0:00</span>
-              </div>
-            </div>
-
-            <div class="radio-controls">
-              <button type="button" id="radioPrevBtn" class="ctrl-btn" aria-label="Bài trước">◁</button>
-              <button type="button" id="radioPlayBtn" class="ctrl-btn ctrl-btn--main" aria-label="Phát hoặc tạm dừng">▶</button>
-              <button type="button" id="radioNextBtn" class="ctrl-btn" aria-label="Bài tiếp theo">▷</button>
-              <button type="button" id="radioLoopBtn" class="ctrl-btn ctrl-btn--toggle" aria-pressed="true" title="Lặp lại">∞</button>
-            </div>
-
-            <div class="radio-playlist-wrap">
-              <p class="radio-playlist-label">Danh sách phát</p>
-              <ul id="radioPlaylist" class="radio-playlist"></ul>
+            <div class="radio-meta">
+              <p id="radioTrackTitle" class="radio-track-title">Chưa phát nhạc</p>
+              <p id="radioTrackSub" class="radio-track-sub">Chỉnh link MP3 tại js/config.js</p>
             </div>
           </div>
+
+          <div class="radio-progress-wrap">
+            <input
+              type="range"
+              id="radioSeekBar"
+              class="radio-seek"
+              min="0"
+              max="100"
+              value="0"
+              step="0.1"
+              aria-label="Tiến độ phát nhạc" />
+            <div class="radio-time-row">
+              <span id="radioCurrentTime">0:00</span>
+              <span id="radioDuration">0:00</span>
+            </div>
+          </div>
+
+          <div class="radio-controls">
+            <button type="button" id="radioPrevBtn" class="ctrl-btn" aria-label="Bài trước">◁</button>
+            <button type="button" id="radioPlayBtn" class="ctrl-btn ctrl-btn--main" aria-label="Phát hoặc tạm dừng">▶</button>
+            <button type="button" id="radioNextBtn" class="ctrl-btn" aria-label="Bài tiếp theo">▷</button>
+            <button type="button" id="radioLoopBtn" class="ctrl-btn ctrl-btn--toggle" aria-pressed="true" title="Lặp lại">∞</button>
+          </div>
+
+          <div class="radio-playlist-wrap">
+            <p class="radio-playlist-label">Danh sách phát</p>
+            <ul id="radioPlaylist" class="radio-playlist"></ul>
+          </div>
         </div>
-
-        <!-- Nút chuyển Light / Dark -->
-        <button
-          type="button"
-          id="themeToggleBtn"
-          class="nav-pill nav-pill--ghost"
-          aria-pressed="false"
-          title="Chuyển giao diện Sáng / Tối">
-          <span id="themeToggleIcon" aria-hidden="true">☾</span>
-          <span id="themeToggleText" class="hide-md">Tối</span>
-        </button>
-
-        <!-- Nút Google AI Studio trên Desktop -->
-        <a
-          href="#"
-          class="nav-pill nav-pill--ocean hide-md"
-          data-config-link="aiStudioMain">
-          <span>✦ AI Studio ↗</span>
-        </a>
-
-        <!-- Nút Menu Mobile (iOS / Android) -->
-        <button
-          type="button"
-          id="mobileMenuBtn"
-          class="icon-btn show-md"
-          aria-expanded="false"
-          aria-controls="mobileDrawer"
-          aria-label="Mở menu điều hướng">
-          ≡
-        </button>
       </div>
+
+      <button
+        type="button"
+        id="themeToggleBtn"
+        class="top-pill"
+        aria-pressed="false"
+        title="Chuyển chế độ Sáng / Tối">
+        <span id="themeToggleIcon" aria-hidden="true">☾</span>
+        <span id="themeToggleText">Chế độ Tối</span>
+      </button>
     </div>
   </header>
 
-  <!-- Ngăn kéo Menu cho Điện thoại (iOS / Android) -->
-  <div id="mobileDrawerBackdrop" class="drawer-backdrop" hidden></div>
-  <aside id="mobileDrawer" class="mobile-drawer" aria-label="Menu di động" hidden>
-    <div class="drawer-head">
-      <div class="drawer-brand">
-        <span class="brand-seal" aria-hidden="true">凌</span>
-        <div>
-          <p class="drawer-title">✦ 凌漠 · Lăng Mạc ✦</p>
-          <p class="drawer-subtitle">Ocean Depths · Pearl Glow</p>
-        </div>
+  <!-- Khối Gate chính giữa 1 màn hình -->
+  <main class="gate-stage">
+    <section class="gate-center" aria-labelledby="gateTitle">
+
+      <p class="gate-location-badge">
+        <span>凌漠</span>
+        <span aria-hidden="true">·</span>
+        <span>上海陆家嘴</span>
+      </p>
+
+      <!-- Khung ảnh đại diện tròn (bấm vào để phóng to ảnh) -->
+      <button
+        type="button"
+        id="gateAvatarTrigger"
+        class="gate-avatar-wrap"
+        title="Xem ảnh chân dung"
+        aria-label="Xem ảnh chân dung Lăng Mạc">
+        <span class="gate-avatar-ring">
+          <img id="gatePortraitImg" class="gate-avatar-img is-hidden" alt="Lăng Mạc" />
+          <span id="gatePortraitPlaceholder" class="gate-avatar-fallback">
+            <span class="fallback-hanzi">凌</span>
+          </span>
+        </span>
+        <span class="gate-avatar-tag">38F · Lăng Thị</span>
+      </button>
+
+      <p class="gate-ornament-role">♱ Thượng Hải · Tập Đoàn Lăng Thị · Lăng Thiếu ♱</p>
+
+      <h1 id="gateTitle" class="gate-title">Lăng Mạc</h1>
+
+      <p class="gate-subtitle">✦ Líng Mò · Cổng chọn tuyến nhân vật ✦</p>
+
+      <blockquote class="gate-quote">
+        “Sau lớp kính nửa viền mỏng và hương tuyết tùng lạnh,<br class="br-desktop" />
+        là khoảng lặng sâu thẳm hơn cả mặt nước sông Hoàng Phố lúc về đêm.”
+      </blockquote>
+
+      <!-- CHỌN 1 TRONG 2 TUYẾN (Mỗi tuyến mở 1 trang riêng) -->
+      <div class="gate-routes" role="navigation" aria-label="Chọn tuyến trải nghiệm">
+        <a href="tuyen-co-dinh.html" class="gate-route-btn gate-route-btn--ocean">
+          <span class="route-btn-title">✦ Tuyến 01 · User Cố Định →</span>
+          <span class="route-btn-sub">Thiếu gia trở về · Cùng sinh ngày 15/04</span>
+        </a>
+
+        <a href="tuyen-tu-do.html" class="gate-route-btn gate-route-btn--pearl">
+          <span class="route-btn-title">✧ Tuyến 02 · User Tự Do →</span>
+          <span class="route-btn-sub">Thân phận tự do · Đối diện hai vị thiếu gia</span>
+        </a>
       </div>
-      <button type="button" id="mobileDrawerClose" class="icon-btn" aria-label="Đóng menu">×</button>
-    </div>
 
-    <nav class="drawer-links">
-      <a href="#routes" class="drawer-item" data-close-drawer>
-        <span>⌖ Chọn Tuyến Trải Nghiệm</span>
-        <span aria-hidden="true">↓</span>
-      </a>
-      <a href="tuyen-co-dinh.html" class="drawer-item">
-        <span>壹 · Tuyến 01: User Cố Định</span>
-        <span aria-hidden="true">→</span>
-      </a>
-      <a href="tuyen-tu-do.html" class="drawer-item">
-        <span>贰 · Tuyến 02: User Tự Do</span>
-        <span aria-hidden="true">→</span>
-      </a>
-      <button type="button" class="drawer-item" id="drawerOpenVideoBtn" data-close-drawer>
-        <span>🎬 Video Giới Thiệu</span>
-        <span aria-hidden="true">▶</span>
-      </button>
-      <button type="button" class="drawer-item" id="drawerOpenGalleryBtn" data-close-drawer>
-        <span>🖼 Thư Viện Ảnh Nhân Vật</span>
-        <span aria-hidden="true">⤢</span>
-      </button>
-      <button type="button" class="drawer-item" id="drawerOpenRadioBtn" data-close-drawer>
-        <span>♪ Mở Trình Phát Radio</span>
-        <span aria-hidden="true">▾</span>
-      </button>
-    </nav>
-
-    <div class="drawer-footer">
-      <button type="button" id="drawerThemeBtn" class="btn btn-pearl btn-full">
-        <span id="drawerThemeLabel">☾ Chuyển sang Giao diện Tối</span>
-      </button>
-      <a href="#" class="btn btn-ocean btn-full" data-config-link="aiStudioMain">
-        ✦ Mở Google AI Studio ↗
-      </a>
-      <a href="#" class="btn btn-ghost btn-full" data-config-link="mainWebsite">
-        ≺✦ Về Website Chính
-      </a>
-    </div>
-  </aside>
-
-  <!-- NỘI DUNG CHÍNH TRANG GATE -->
-  <main class="gate-main">
-
-    <!-- PHẦN 1: HERO GATE -->
-    <section class="gate-hero" aria-labelledby="gateMainTitle">
-      <div class="container gate-hero-grid">
-
-        <!-- Cột trái: Khung chân dung & Bảng sắc độ Colour Board -->
-        <div class="hero-visual-col">
-          <div class="portrait-card">
-            <div class="portrait-frame">
-              <img id="gatePortraitImg" class="portrait-img is-hidden" alt="Chân dung Lăng Mạc" />
-              <div id="gatePortraitPlaceholder" class="portrait-placeholder">
-                <div class="pearl-ornament" aria-hidden="true">
-                  <svg viewBox="0 0 64 64" width="44" height="44" fill="none" stroke="currentColor" stroke-width="1.3">
-                    <path d="M32 50c12 0 22-8 24-20-5 2-9 0-12-4-3 4-7 6-12 6s-9-2-12-6c-3 4-7 6-12 4 2 12 12 20 24 20Z"/>
-                    <circle cx="32" cy="36" r="6.5" fill="currentColor" fill-opacity="0.18"/>
-                    <path d="M32 14v9M22 17l4 7M42 17l-4 7"/>
-                  </svg>
-                </div>
-                <span class="placeholder-hanzi">凌漠</span>
-                <span class="placeholder-note">Thêm ảnh chân dung tại js/config.js</span>
-              </div>
-
-              <span class="portrait-badge">15 · 04 · Lục Gia Chủy</span>
-              <button
-                type="button"
-                id="portraitZoomBtn"
-                class="portrait-zoom-btn"
-                title="Phóng to ảnh"
-                aria-label="Phóng to ảnh nhân vật">
-                ⤢
-              </button>
-            </div>
-
-            <!-- Thanh sắc độ theo Colour Board -->
-            <div class="palette-strip">
-              <div class="palette-dots" aria-label="Bảng màu chủ đạo">
-                <span class="swatch swatch--deep" title="Deep Ocean #05275E"></span>
-                <span class="swatch swatch--blue" title="Ocean Blue #0A5993"></span>
-                <span class="swatch swatch--pearl" title="Pearl Pearlescent"></span>
-                <span class="swatch swatch--silver" title="Ice Silver 20-0002 TPM"></span>
-              </div>
-              <span class="palette-caption">上海 · 凌氏 · 珍珠蓝</span>
-            </div>
-          </div>
-        </div>
-
-        <!-- Cột phải: Giới thiệu cổng & Lối tắt -->
-        <div class="hero-content-col">
-          <p class="hero-eyebrow">
-            <span aria-hidden="true">🐚</span>
-            <span>OCEAN DEPTHS · PEARL GLOW · TIMELESS ELEGANCE</span>
-          </p>
-
-          <h1 id="gateMainTitle" class="hero-title">
-            Lăng Mạc
-            <span class="hero-title-hanzi">凌漠</span>
-          </h1>
-
-          <p class="hero-role">
-            ✦ Phó Tổng Giám Đốc Điều Hành · Tập Đoàn Lăng Thị Thượng Hải ✦
-          </p>
-
-          <blockquote class="hero-quote">
-            “Sau lớp kính nửa viền mỏng và hương tuyết tùng lạnh, là khoảng lặng sâu thẳm hơn cả mặt nước sông Hoàng Phố lúc về đêm. Đừng vội đoán xem điều gì nằm dưới bề mặt khi ngọn đèn tầng ba mươi tám còn chưa tắt.”
-          </blockquote>
-
-          <!-- Thông số bề mặt công khai (Không lộ canon khóa) -->
-          <div class="surface-specs">
-            <div class="spec-item">
-              <span class="spec-label">Độ tuổi &amp; Ngày sinh</span>
-              <strong class="spec-value">26 tuổi · 15/04</strong>
-            </div>
-            <div class="spec-item">
-              <span class="spec-label">Thể loại &amp; Vị thế</span>
-              <strong class="spec-value">BL 18+ · Bot (Thụ)</strong>
-            </div>
-            <div class="spec-item">
-              <span class="spec-label">Khí chất &amp; Hương</span>
-              <strong class="spec-value">Tuyết tùng · Bạc hà đắng</strong>
-            </div>
-          </div>
-
-          <!-- Hàng nút chính -->
-          <div class="hero-actions">
-            <a href="#routes" class="btn btn-ocean">
-              <span>✦ Chọn Tuyến Trải Nghiệm</span>
-              <span aria-hidden="true">↓</span>
-            </a>
-            <button type="button" id="gateStartMusicBtn" class="btn btn-pearl">
-              <span aria-hidden="true">♪</span>
-              <span>Bật Radio Thượng Hải</span>
-            </button>
-            <button type="button" id="gateOpenVideoBtn" class="btn btn-ghost">
-              <span aria-hidden="true">🎬</span>
-              <span>Video Giới Thiệu</span>
-            </button>
-          </div>
-        </div>
+      <!-- Dải nút phụ gọn nhẹ (Radio, Video, Ảnh, Google AI Studio) -->
+      <div class="gate-utility-bar">
+        <button type="button" id="gateStartMusicBtn" class="utility-link">
+          <span aria-hidden="true">♪</span>
+          <span>Phát nhạc</span>
+        </button>
+        <span class="utility-sep" aria-hidden="true">·</span>
+        <button type="button" id="gateOpenVideoBtn" class="utility-link">
+          <span aria-hidden="true">🎬</span>
+          <span>Video</span>
+        </button>
+        <span class="utility-sep" aria-hidden="true">·</span>
+        <button type="button" id="gateOpenGalleryBtn" class="utility-link">
+          <span aria-hidden="true">🖼</span>
+          <span>Thư viện ảnh</span>
+        </button>
+        <span class="utility-sep" aria-hidden="true">·</span>
+        <a href="#" class="utility-link" data-config-link="aiStudioMain">
+          <span aria-hidden="true">✦</span>
+          <span>Google AI Studio ↗</span>
+        </a>
       </div>
+
+      <!-- Sắc độ Colour Board nhỏ tinh tế -->
+      <div class="gate-palette-mini" aria-label="Sắc độ chủ đạo">
+        <span class="mini-dot mini-dot--deep" title="Deep Ocean #05275E"></span>
+        <span class="mini-dot mini-dot--blue" title="Ocean Blue #0A5993"></span>
+        <span class="mini-dot mini-dot--pearl" title="Pearl Pearlescent"></span>
+        <span class="mini-dot mini-dot--silver" title="Ice Silver"></span>
+      </div>
+
     </section>
-
-    <!-- Đường phân tách vỏ sò & ngọc trai -->
-    <div class="container">
-      <div class="shell-divider" aria-hidden="true">
-        <span class="divider-line"></span>
-        <span class="divider-emblem">✦ 🐚 ✦</span>
-        <span class="divider-line"></span>
-      </div>
-    </div>
-
-    <!-- PHẦN 2: CHỌN TUYẾN (MỖI TUYẾN 1 TRANG RIÊNG) -->
-    <section id="routes" class="routes-section" aria-labelledby="routesHeading">
-      <div class="container">
-        <div class="section-heading">
-          <span class="section-hanzi">壹 · 择路</span>
-          <p class="section-kicker">— Cổng Chọn Tuyến Riêng Biệt —</p>
-          <h2 id="routesHeading" class="section-title">Hai Lối Vào Thế Giới Thượng Hải</h2>
-          <p class="section-desc">
-            Mỗi tuyến tương ứng với một trang hồ sơ và thiết lập khởi tạo độc lập. Hãy chọn tuyến phù hợp với cách bạn muốn bước vào quỹ đạo của Lăng Mạc.
-          </p>
-        </div>
-
-        <div class="routes-grid">
-
-          <!-- TUYẾN 1: USER CỐ ĐỊNH -->
-          <article class="route-card route-card--fixed">
-            <div class="route-banner">
-              <img id="route1BannerImg" class="route-banner-img is-hidden" alt="Minh họa Tuyến 1 - User Cố Định" />
-              <div class="route-banner-fallback route-banner-fallback--pearl">
-                <span class="route-banner-kanji">真 · 归</span>
-                <span class="route-banner-sub">Tuyến 01 · User Cố Định</span>
-              </div>
-              <span class="route-pill">TUYẾN 01 · USER CỐ ĐỊNH</span>
-              <button
-                type="button"
-                class="route-img-btn"
-                data-preview-image="route1Banner"
-                aria-label="Xem ảnh Tuyến 1">
-                ⤢
-              </button>
-            </div>
-
-            <div class="route-body">
-              <div class="route-head-row">
-                <h3 class="route-title">Thiếu Gia Trở Về</h3>
-                <span class="route-tag">26 tuổi · Cùng sinh 15/04</span>
-              </div>
-
-              <p class="route-summary">
-                Bạn bước vào câu chuyện với thân phận cố định: vị thiếu gia thật của nhà họ Lăng vừa trở về sau câu chuyện thất lạc hai mươi sáu năm trước, sinh sau Lăng Mạc vài phút vào cùng ngày 15/04.
-              </p>
-
-              <p class="route-summary route-summary--muted">
-                Đối diện với bạn tại tầng ba mươi tám Lăng Thị là Lăng Mạc — người anh lớn hơn vài phút đang nắm quyền Phó Tổng giám đốc với thái độ thực tế, dè chừng và ranh giới rõ ràng.
-              </p>
-
-              <ul class="route-meta-list">
-                <li>✦ Thiết lập: User cố định (Top) × Lăng Mạc (Bot)</li>
-                <li>✦ Nhịp điệu: Slowburn đời thường · Va chạm sòng phẳng</li>
-                <li>✦ Khởi đầu: Giữ kín toàn bộ bí mật quá khứ tại Turn 1</li>
-              </ul>
-
-              <div class="route-actions">
-                <a href="tuyen-co-dinh.html" class="btn btn-ocean btn-full">
-                  <span>✦ Xem Hồ Sơ Tuyến Cố Định</span>
-                  <span aria-hidden="true">→</span>
-                </a>
-                <div class="route-sub-actions">
-                  <a href="#" class="btn btn-pearl btn-sm" data-config-link="aiStudioRoute1">
-                    ✦ Google AI Studio (Tuyến 1) ↗
-                  </a>
-                </div>
-              </div>
-            </div>
-          </article>
-
-          <!-- TUYẾN 2: USER TỰ DO -->
-          <article class="route-card route-card--free">
-            <div class="route-banner">
-              <img id="route2BannerImg" class="route-banner-img is-hidden" alt="Minh họa Tuyến 2 - User Tự Do" />
-              <div class="route-banner-fallback route-banner-fallback--ocean">
-                <span class="route-banner-kanji">双 · 影</span>
-                <span class="route-banner-sub">Tuyến 02 · User Tự Do</span>
-              </div>
-              <span class="route-pill route-pill--ocean">TUYẾN 02 · USER TỰ DO</span>
-              <button
-                type="button"
-                class="route-img-btn"
-                data-preview-image="route2Banner"
-                aria-label="Xem ảnh Tuyến 2">
-                ⤢
-              </button>
-            </div>
-
-            <div class="route-body">
-              <div class="route-head-row">
-                <h3 class="route-title">Thân Phận Tự Do</h3>
-                <span class="route-tag">22 – 25 tuổi · Tự chọn nghề nghiệp</span>
-              </div>
-
-              <p class="route-summary">
-                Bạn toàn quyền thiết lập xuất thân, nghề nghiệp và lý do xuất hiện tại Thượng Hải: có thể là đối tác làm ăn, bác sĩ, trợ lý, người làm trong dinh thự hay người quen cũ bên ngoài.
-              </p>
-
-              <p class="route-summary route-summary--muted">
-                Trên bề mặt hào môn lúc này có hai vị thiếu gia hoàn toàn trái ngược: Đại thiếu gia Lăng Mạc lạnh lùng, kín tiếng và Nhị thiếu gia Quý Triêu Dương mới trở về với vẻ ngoài hòa nhã, dễ gần.
-              </p>
-
-              <ul class="route-meta-list">
-                <li>✧ Thiết lập: User tự do (Top) × Lăng Mạc (Bot)</li>
-                <li>✧ Nhịp điệu: Slowburn · Tự do tiếp xúc cả hai anh em</li>
-                <li>✧ Khởi đầu: Tự quan sát và lựa chọn lập trường riêng</li>
-              </ul>
-
-              <div class="route-actions">
-                <a href="tuyen-tu-do.html" class="btn btn-deep btn-full">
-                  <span>✧ Xem Hồ Sơ Tuyến Tự Do</span>
-                  <span aria-hidden="true">→</span>
-                </a>
-                <div class="route-sub-actions">
-                  <a href="#" class="btn btn-pearl btn-sm" data-config-link="aiStudioRoute2">
-                    ✧ Google AI Studio (Tuyến 2) ↗
-                  </a>
-                </div>
-              </div>
-            </div>
-          </article>
-
-        </div>
-      </div>
-    </section>
-
-    <!-- PHẦN 3: BẢNG LIÊN KẾT NHANH (WEBSITE, ẢNH, VIDEO, AI STUDIO, RADIO) -->
-    <section class="media-dock-section" aria-labelledby="dockHeading">
-      <div class="container">
-        <div class="media-dock-card">
-          <div class="media-dock-head">
-            <div>
-              <p class="dock-kicker">贰 · 档案与链接</p>
-              <h2 id="dockHeading" class="dock-title">Liên Kết &amp; Tư Liệu Cổng Chính</h2>
-            </div>
-            <p class="dock-note">Mọi đường dẫn Website, Ảnh, Video, Radio và Google AI Studio đều cấu hình tập trung trong <code>js/config.js</code>.</p>
-          </div>
-
-          <div class="media-dock-grid">
-            <a href="#" class="dock-tile" data-config-link="mainWebsite">
-              <span class="dock-icon" aria-hidden="true">≺✦</span>
-              <span class="dock-text">
-                <strong>Website Chính</strong>
-                <small>Quay về trang chủ tổng hợp</small>
-              </span>
-            </a>
-
-            <button type="button" id="dockGalleryBtn" class="dock-tile">
-              <span class="dock-icon" aria-hidden="true">🖼</span>
-              <span class="dock-text">
-                <strong>Thư Viện Ảnh</strong>
-                <small>Xem chân dung &amp; ảnh hai tuyến</small>
-              </span>
-            </button>
-
-            <button type="button" id="dockVideoBtn" class="dock-tile">
-              <span class="dock-icon" aria-hidden="true">🎬</span>
-              <span class="dock-text">
-                <strong>Link Chèn Video</strong>
-                <small>Hỗ trợ MP4 trực tiếp &amp; YouTube</small>
-              </span>
-            </button>
-
-            <a href="#" class="dock-tile" data-config-link="aiStudioMain">
-              <span class="dock-icon" aria-hidden="true">✦</span>
-              <span class="dock-text">
-                <strong>Google AI Studio</strong>
-                <small>Liên kết khởi chạy phiên trò chuyện</small>
-              </span>
-            </a>
-          </div>
-        </div>
-      </div>
-    </section>
-
   </main>
-
-  <!-- CHÂN TRANG -->
-  <footer class="site-footer">
-    <div class="container footer-inner">
-      <div class="footer-ornament" aria-hidden="true">─── ✦ 🐚 ✦ ───</div>
-      <p class="footer-tagline">OCEAN DEPTHS · PEARL GLOW · TIMELESS ELEGANCE</p>
-      <p class="footer-credit">Lăng Mạc (凌漠) · Thượng Hải · Cổng Chọn Tuyến</p>
-      <div class="footer-links">
-        <a href="#" data-config-link="mainWebsite">≺✦ Website chính</a>
-        <span>·</span>
-        <a href="tuyen-co-dinh.html">Tuyến Cố Định</a>
-        <span>·</span>
-        <a href="tuyen-tu-do.html">Tuyến Tự Do</a>
-        <span>·</span>
-        <a href="#" data-config-link="aiStudioMain">Google AI Studio ↗</a>
-      </div>
-    </div>
-  </footer>
 
   <!-- MODAL XEM VIDEO -->
   <div id="videoModal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="videoModalTitle" hidden>
@@ -577,7 +263,6 @@
   <!-- THÔNG BÁO TOAST -->
   <div id="toastContainer" class="toast-container" aria-live="polite"></div>
 
-  <!-- JS tách từng module riêng -->
   <script src="js/config.js"></script>
   <script src="js/theme.js"></script>
   <script src="js/radio.js"></script>
