@@ -78,9 +78,7 @@ window.SITE_CONFIG = {
   radio: {
     stationName: "Lục Gia Chủy Đêm Mưa · 104.5 FM",
     tracks: [
-      { title: "Đèn Đêm Sông Hoàng Phố", subtitle: "Chỉnh link MP3 tại js/config.js", url: "" },
-      { title: "Mưa Phùn Pháp Tô Giới", subtitle: "Chỉnh link MP3 tại js/config.js", url: "" },
-      { title: "Tầng Ba Mươi Tám", subtitle: "Chỉnh link MP3 tại js/config.js", url: "" }
+      { title: "Hours", subtitle: "Josh Makazo", url: "assets/radio1.mp3" },
     ]
   }
 };
