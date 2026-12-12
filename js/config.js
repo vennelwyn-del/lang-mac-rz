@@ -16,7 +16,7 @@ window.SITE_CONFIG = {
 
   // 2. VIDEO NỀN GATE (Video chạy nền tự lặp)
   media: {
-    gateBgVideo: "assets/gatesbg.mp4",       // Link file .mp4/.webm trực tiếp làm video nền ở Gate
+    gateBgVideo: "assets/gatebg.mp4",       // Link file .mp4/.webm trực tiếp làm video nền ở Gate
   },
 
   // 3. LINK ẢNH CHÂN DUNG, NGOẠI HÌNH, NHÀ CỬA & NPC
