@@ -7,8 +7,7 @@
 window.SITE_CONFIG = {
   // 1. ĐƯỜNG DẪN WEBSITE & GOOGLE AI STUDIO
   links: {
-    mainWebsite: "",       // Link Website chính của bạn (nút ≺✦ Website chính)
-    aiStudioMain: "",      // Link Google AI Studio chung ở Gate
+    mainWebsite: "https://vennelwyn-del.github.io/Baoungdoinhau/",       
     aiStudioRoute1: "",    // Link Google AI Studio riêng cho Tuyến 1 (User Cố Định)
     aiStudioRoute2: "",    // Link Google AI Studio riêng cho Tuyến 2 (User Tự Do)
     route1Page: "tuyen-co-dinh.html",
@@ -17,8 +16,8 @@ window.SITE_CONFIG = {
 
   // 2. VIDEO NỀN GATE (Video chạy nền tự lặp)
   media: {
-    gateBgVideo: "",       // Link file .mp4/.webm trực tiếp làm video nền ở Gate
-    gateBgPoster: ""       // Link ảnh nền tĩnh dự phòng phía sau Gate
+    gateBgVideo: "assets/gatesbg.gif",       // Link file .mp4/.webm trực tiếp làm video nền ở Gate
+    gateBgPoster: "assets/gateposter.jpg"       // Link ảnh nền tĩnh dự phòng phía sau Gate
   },
 
   // 3. LINK ẢNH CHÂN DUNG, NGOẠI HÌNH, NHÀ CỬA & NPC
