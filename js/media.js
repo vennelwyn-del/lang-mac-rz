@@ -1,22 +1,21 @@
 /* ==========================================================================
-   MEDIA MANAGER: VIDEO NỀN GATE & IMAGE LIGHTBOX ĐA NGUỒN
+   MEDIA MANAGER: VIDEO NỀN ĐỒNG BỘ GIỮA GATE & 2 TUYẾN + LIGHTBOX ẢNH
    ========================================================================== */
 
 (function () {
   var galleryItems = [];
   var currentGalleryIdx = 0;
+  var VIDEO_TIME_KEY = 'lm_video_time';
 
   function showToast(msg) {
-    var app = window.GateApp || window.RouteApp;
-    if (app && typeof app.toast === 'function') {
-      app.toast(msg);
+    if (window.GateApp && typeof window.GateApp.toast === 'function') {
+      window.GateApp.toast(msg);
     }
   }
 
   function syncScrollLock() {
-    var app = window.GateApp || window.RouteApp;
-    if (app && typeof app.syncScrollLock === 'function') {
-      app.syncScrollLock();
+    if (window.GateApp && typeof window.GateApp.syncScrollLock === 'function') {
+      window.GateApp.syncScrollLock();
       return;
     }
     var lightboxModal = document.getElementById('lightboxModal');
@@ -49,6 +48,35 @@
       if (mediaCfg.gateBgPoster) videoEl.poster = mediaCfg.gateBgPoster;
       videoEl.classList.remove('is-hidden');
       videoEl.muted = true;
+
+      // Nối tiếp đúng giây video đang phát khi chuyển giữa Gate / Tuyến 1 / Tuyến 2
+      videoEl.addEventListener('loadedmetadata', function restoreVideoPos() {
+        videoEl.removeEventListener('loadedmetadata', restoreVideoPos);
+        try {
+          var savedT = parseFloat(sessionStorage.getItem(VIDEO_TIME_KEY));
+          if (!isNaN(savedT) && Number.isFinite(videoEl.duration) && savedT > 0 && savedT < videoEl.duration) {
+            videoEl.currentTime = savedT;
+          }
+        } catch (e) {}
+      });
+
+      var lastSaved = 0;
+      videoEl.addEventListener('timeupdate', function () {
+        var now = Date.now();
+        if (now - lastSaved > 900) {
+          lastSaved = now;
+          try {
+            sessionStorage.setItem(VIDEO_TIME_KEY, String(videoEl.currentTime || 0));
+          } catch (e) {}
+        }
+      });
+
+      window.addEventListener('pagehide', function () {
+        try {
+          sessionStorage.setItem(VIDEO_TIME_KEY, String(videoEl.currentTime || 0));
+        } catch (e) {}
+      });
+
       videoEl.play().catch(function () {});
     }
 
@@ -89,49 +117,32 @@
     });
   }
 
-  function pushUnique(list, seen, title, subtitle, url) {
-    if (!url || typeof url !== 'string') return;
-    var clean = url.trim();
-    if (!clean || seen[clean]) return;
-    seen[clean] = true;
-    list.push({ title: title, subtitle: subtitle, url: clean });
-  }
-
   function collectGallery() {
     var imgCfg = (window.SITE_CONFIG && window.SITE_CONFIG.images) || {};
-    var app = imgCfg.appearance || {};
-    var loc = imgCfg.locations || {};
-    var npcs = imgCfg.npcs || {};
-    var seen = {};
-    var list = [];
-
-    pushUnique(list, seen, 'Lăng Mạc · Chân dung Gate', 'Lục Gia Chủy, Thượng Hải', imgCfg.gatePortrait);
-    pushUnique(list, seen, 'Tuyến 01 · User Cố Định', 'Thiếu Gia Trở Về', imgCfg.route1Banner);
-    pushUnique(list, seen, 'Tuyến 02 · User Tự Do', 'Đại Thiếu Gia Lăng Thị', imgCfg.route2Banner);
-
-    pushUnique(list, seen, 'Ngoại hình · Công sở tầng 38', 'Sơ mi & Kính nửa viền', app.office);
-    pushUnique(list, seen, 'Ngoại hình · Tiệc tối hào môn', 'Trang phục dạ tiệc', app.evening);
-    pushUnique(list, seen, 'Ngoại hình · Đời thường tại gia', 'Sơ mi lụa tối màu', app.home);
-
-    pushUnique(list, seen, 'Không gian · Tầng 38 Lăng Thị', 'Văn phòng Phó Tổng', loc.office);
-    pushUnique(list, seen, 'Không gian · Dinh thự họ Lăng', 'Pháp tô giới cũ', loc.mansion);
-    pushUnique(list, seen, 'Nhà riêng · Penthouse Lục Gia Chủy', 'Tầng 42 nhìn xuống Hoàng Phố', loc.penthouse);
-    pushUnique(list, seen, 'Công trình · Khu phức hợp Cảng Đông', 'Bến Thượng Hải', loc.port);
-
-    pushUnique(list, seen, 'Nhân vật · Quý Triêu Dương', 'Nhị thiếu gia', npcs.quyTrieuDuong);
-    pushUnique(list, seen, 'Nhân vật · Hứa Trạch', 'Trợ lý đặc biệt', npcs.huaTrach);
-    pushUnique(list, seen, 'Nhân vật · Lăng Chấn Hoành', 'Chủ tịch Lăng Thị', npcs.langChanHoanh);
-    pushUnique(list, seen, 'Nhân vật · Tống Uyển', 'Phu nhân Lăng gia', npcs.tongUyen);
-    pushUnique(list, seen, 'Nhân vật · Lăng Kiến Quốc', 'Cổ đông gia tộc', npcs.langKienQuoc);
-
     var rawList = Array.isArray(imgCfg.gallery) ? imgCfg.gallery : [];
-    rawList.forEach(function (item) {
-      if (item && item.url) {
-        pushUnique(list, seen, item.title || 'Tư liệu Lăng Mạc', item.subtitle || 'Thượng Hải', item.url);
-      }
-    });
+    var fallbackMap = [imgCfg.gatePortrait, imgCfg.route1Banner, imgCfg.route2Banner];
 
-    galleryItems = list;
+    galleryItems = rawList
+      .map(function (item, idx) {
+        return {
+          title: item.title || 'Tư liệu Lăng Mạc',
+          subtitle: item.subtitle || 'Thượng Hải',
+          url: item.url || fallbackMap[idx] || ''
+        };
+      })
+      .filter(function (item) {
+        return Boolean(item.url);
+      });
+
+    if (!galleryItems.length) {
+      [
+        { title: 'Lăng Mạc · Chân dung chính', subtitle: 'Cổng Gate', url: imgCfg.gatePortrait },
+        { title: 'Tuyến 01 · User Cố Định', subtitle: 'Thiếu Gia Trở Về', url: imgCfg.route1Banner },
+        { title: 'Tuyến 02 · User Tự Do', subtitle: 'Thân Phận Tự Do', url: imgCfg.route2Banner }
+      ].forEach(function (entry) {
+        if (entry.url) galleryItems.push(entry);
+      });
+    }
   }
 
   function renderLightboxItem() {
@@ -151,7 +162,7 @@
       content.innerHTML =
         '<div class="modal-empty-state" style="color: var(--text-primary);">' +
         '<strong>Chưa gắn đường dẫn ảnh</strong>' +
-        '<p style="color: var(--text-muted);">Hãy dán link ảnh nhân vật, ngoại hình hoặc nhà cửa vào <code>js/config.js</code> để xem phóng to tại đây.</p>' +
+        '<p style="color: var(--text-muted);">Hãy điền link ảnh vào <code>js/config.js</code> để hiển thị tại đây.</p>' +
         '</div>';
       if (prevBtn) prevBtn.style.display = 'none';
       if (nextBtn) nextBtn.style.display = 'none';
@@ -173,13 +184,10 @@
     if (nextBtn) nextBtn.style.display = showArrows ? 'inline-flex' : 'none';
   }
 
-  function openLightbox(preferredUrlOrKey) {
+  function openLightbox(preferredKey) {
     collectGallery();
     var imgCfg = (window.SITE_CONFIG && window.SITE_CONFIG.images) || {};
-    var targetUrl = '';
-    if (preferredUrlOrKey) {
-      targetUrl = imgCfg[preferredUrlOrKey] || preferredUrlOrKey;
-    }
+    var targetUrl = preferredKey ? imgCfg[preferredKey] : '';
 
     currentGalleryIdx = 0;
     if (targetUrl && galleryItems.length) {
@@ -189,27 +197,6 @@
       if (foundIdx >= 0) currentGalleryIdx = foundIdx;
     }
 
-    renderLightboxItem();
-    var modal = document.getElementById('lightboxModal');
-    if (modal) {
-      modal.hidden = false;
-      syncScrollLock();
-    }
-  }
-
-  function openLightboxDirect(url, title, subtitle) {
-    if (!url) {
-      openLightbox();
-      return;
-    }
-    collectGallery();
-    var foundIdx = galleryItems.findIndex(function (it) { return it.url === url; });
-    if (foundIdx === -1) {
-      galleryItems.unshift({ title: title || 'Tư liệu Lăng Mạc', subtitle: subtitle || 'Thượng Hải', url: url });
-      currentGalleryIdx = 0;
-    } else {
-      currentGalleryIdx = foundIdx;
-    }
     renderLightboxItem();
     var modal = document.getElementById('lightboxModal');
     if (modal) {
@@ -261,7 +248,6 @@
 
   window.MediaManager = {
     openLightbox: openLightbox,
-    openLightboxDirect: openLightboxDirect,
     closeLightbox: closeLightbox
   };
 })();

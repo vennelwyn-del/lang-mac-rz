@@ -32,9 +32,21 @@
 </head>
 <body class="route-page route-page--free">
 
-  <!-- Nền sóng lụa, tia sáng mặt nước & canvas giao thoa -->
+  <!-- Nền Video đồng bộ + Sóng lụa + Tia sáng mặt nước + Canvas giao thoa -->
   <div class="route-backdrop" aria-hidden="true">
     <div class="route-backdrop-silk"></div>
+    <img id="gateBackdropImg" class="gate-backdrop-img is-hidden" alt="" />
+    <video
+      id="gateBgVideo"
+      class="gate-backdrop-video is-hidden"
+      autoplay
+      loop
+      muted
+      playsinline
+      webkit-playsinline
+      preload="metadata">
+    </video>
+    <div class="route-backdrop-veil"></div>
     <div class="caustic-rays">
       <span class="caustic-ray ray-1"></span>
       <span class="caustic-ray ray-2"></span>
@@ -81,6 +93,17 @@
       </nav>
 
       <div class="header-right">
+        <!-- Bật / Tắt tiếng video nền đồng bộ -->
+        <button
+          type="button"
+          id="videoSoundToggle"
+          class="nav-pill nav-pill--ghost"
+          aria-pressed="false"
+          title="Bật hoặc tắt tiếng video nền">
+          <span id="videoSoundIcon" aria-hidden="true">▶</span>
+          <span id="videoSoundLabel" class="hide-md">Tiếng video: Tắt</span>
+        </button>
+
         <!-- Radio FM -->
         <div class="radio-anchor">
           <button

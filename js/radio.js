@@ -1,17 +1,21 @@
 /* ==========================================================================
-   RADIO FM PLAYER: PHÁT MP3 + TÍCH HỢP ÂM THANH MƯA ĐÊM THƯỢNG HẢI (WEB AUDIO)
+   RADIO FM PLAYER: AUTO-PLAY MẶC ĐỊNH, LƯU TRẠNG THÁI DỪNG & CHUYỂN TRANG LIỀN MẠCH
    ========================================================================== */
 
 (function () {
   var audio = new Audio();
   audio.preload = 'metadata';
 
-  // Web Audio Synth dự phòng khi bài hát chưa gắn link MP3
+  var PAUSE_KEY = 'lm_radio_user_paused';
+  var TRACK_KEY = 'lm_radio_track';
+  var TIME_KEY = 'lm_radio_time';
+
   var audioCtx = null;
   var ambientNodes = null;
   var ambientTimer = null;
   var ambientElapsed = 0;
   var AMBIENT_DURATION = 180;
+  var pendingGestureUnlock = false;
 
   var state = {
     tracks: [],
@@ -19,7 +23,7 @@
     isPlaying: false,
     isLoop: true,
     isSeeking: false,
-    mode: 'ambient' // 'mp3' | 'ambient'
+    mode: 'ambient'
   };
 
   function formatTime(sec) {
@@ -57,6 +61,17 @@
     };
   }
 
+  function savePlaybackSession(pausedFlag) {
+    try {
+      sessionStorage.setItem(TRACK_KEY, String(state.currentIndex));
+      var t = state.mode === 'mp3' ? (audio.currentTime || 0) : ambientElapsed;
+      sessionStorage.setItem(TIME_KEY, String(Math.floor(t)));
+      if (typeof pausedFlag === 'boolean') {
+        sessionStorage.setItem(PAUSE_KEY, pausedFlag ? '1' : '0');
+      }
+    } catch (e) {}
+  }
+
   function stopAmbient() {
     if (ambientTimer) {
       clearInterval(ambientTimer);
@@ -67,7 +82,7 @@
         var now = audioCtx ? audioCtx.currentTime : 0;
         if (ambientNodes.master && audioCtx) {
           ambientNodes.master.gain.cancelScheduledValues(now);
-          ambientNodes.master.gain.setTargetAtTime(0.0001, now, 0.15);
+          ambientNodes.master.gain.setTargetAtTime(0.0001, now, 0.12);
         }
         var nodesToStop = ambientNodes.sources || [];
         setTimeout(function () {
@@ -75,29 +90,33 @@
             try { src.stop(); } catch (e) {}
             try { src.disconnect(); } catch (e) {}
           });
-        }, 350);
+        }, 300);
       } catch (e) {}
       ambientNodes = null;
     }
   }
 
-  function startAmbient(trackIndex) {
+  function startAmbient(trackIndex, isAutoAttempt) {
     stopAmbient();
     var Ctx = window.AudioContext || window.webkitAudioContext;
-    if (!Ctx) return false;
+    if (!Ctx) return 'unsupported';
 
     if (!audioCtx) audioCtx = new Ctx();
     if (audioCtx.state === 'suspended') {
       audioCtx.resume().catch(function () {});
     }
 
+    // Nếu trình duyệt khóa Web Audio ở lần vào đầu tiên (chưa có cú chạm)
+    if (isAutoAttempt && audioCtx.state === 'suspended') {
+      return 'blocked';
+    }
+
     var now = audioCtx.currentTime;
     var master = audioCtx.createGain();
     master.gain.setValueAtTime(0.001, now);
-    master.gain.linearRampToValueAtTime(0.14, now + 0.9);
+    master.gain.linearRampToValueAtTime(0.14, now + 0.85);
     master.connect(audioCtx.destination);
 
-    // Tạo tiếng mưa nhẹ ấm (Brown/Pink noise lọc thông thấp)
     var bufferSize = audioCtx.sampleRate * 3;
     var buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
     var data = buffer.getChannelData(0);
@@ -125,11 +144,10 @@
     rainGain.connect(master);
     noise.start(now);
 
-    // Hòa âm trầm ấm dịu mắt (tùy theo kênh 0/1/2)
     var chords = [
-      [146.83, 220.0, 329.63], // D3 - A3 - E4
-      [130.81, 196.0, 246.94], // C3 - G3 - B3
-      [164.81, 246.94, 369.99] // E3 - B3 - F#4
+      [146.83, 220.0, 329.63],
+      [130.81, 196.0, 246.94],
+      [164.81, 246.94, 369.99]
     ];
     var freqs = chords[trackIndex % chords.length];
     var sources = [noise];
@@ -159,6 +177,7 @@
         }
         ambientElapsed = 0;
       }
+      savePlaybackSession();
       var elsNow = getEls();
       if (elsNow.currentTime) elsNow.currentTime.textContent = formatTime(ambientElapsed);
       if (elsNow.duration) elsNow.duration.textContent = formatTime(AMBIENT_DURATION);
@@ -167,7 +186,7 @@
       }
     }, 1000);
 
-    return true;
+    return 'ok';
   }
 
   function renderUI() {
@@ -175,31 +194,25 @@
     var track = state.tracks[state.currentIndex];
     var hasMp3 = Boolean(track && track.url);
 
-    if (els.trackTitle) {
-      els.trackTitle.textContent = track ? track.title : 'Mưa Đêm Thượng Hải';
-    }
+    document.body.classList.toggle('is-music-active', state.isPlaying);
+
+    if (els.trackTitle) els.trackTitle.textContent = track ? track.title : 'Mưa Đêm Thượng Hải';
     if (els.trackSub) {
       els.trackSub.textContent = hasMp3
         ? (track.subtitle || 'Đang phát từ liên kết')
         : 'Tần số nền · Mưa đêm & hòa âm êm dịu';
     }
-    if (els.playBtn) {
-      els.playBtn.textContent = state.isPlaying ? '❚❚' : '▶';
-    }
-    if (els.disc) {
-      els.disc.classList.toggle('is-spinning', state.isPlaying);
-    }
-    if (els.toggleBtn) {
-      els.toggleBtn.classList.toggle('is-playing', state.isPlaying);
-    }
-    if (els.heroBtn) {
-      els.heroBtn.classList.toggle('is-playing', state.isPlaying);
-    }
+    if (els.playBtn) els.playBtn.textContent = state.isPlaying ? '❚❚' : '▶';
+    if (els.disc) els.disc.classList.toggle('is-spinning', state.isPlaying);
+    if (els.toggleBtn) els.toggleBtn.classList.toggle('is-playing', state.isPlaying);
+    if (els.heroBtn) els.heroBtn.classList.toggle('is-playing', state.isPlaying);
+
     if (els.heroLabel) {
       els.heroLabel.textContent = state.isPlaying
         ? 'Đang phát · ' + (track ? track.title : 'Thượng Hải FM')
         : 'Bật nhạc nền Thượng Hải';
     }
+
     if (els.loopBtn) {
       els.loopBtn.classList.toggle('is-active', state.isLoop);
       els.loopBtn.setAttribute('aria-pressed', String(state.isLoop));
@@ -222,37 +235,72 @@
         els.playlist.appendChild(li);
       });
     }
-
-    try {
-      sessionStorage.setItem('lm_radio_playing', state.isPlaying ? '1' : '0');
-      sessionStorage.setItem('lm_radio_track', String(state.currentIndex));
-    } catch (e) {}
   }
 
-  function loadTrack(index, autoPlay) {
+  function armFirstGestureAutoplay() {
+    if (pendingGestureUnlock) return;
+    pendingGestureUnlock = true;
+
+    function unlock(e) {
+      if (e.target && e.target.closest && e.target.closest('#radioPlayBtn, #gateStartMusicBtn, #videoSoundToggle, .voice-play-btn')) {
+        return;
+      }
+      var userPaused = false;
+      try { userPaused = sessionStorage.getItem(PAUSE_KEY) === '1'; } catch (err) {}
+      if (userPaused || state.isPlaying) {
+        cleanup();
+        return;
+      }
+      cleanup();
+      play(false);
+    }
+
+    function cleanup() {
+      pendingGestureUnlock = false;
+      document.removeEventListener('pointerdown', unlock, true);
+      document.removeEventListener('keydown', unlock, true);
+    }
+
+    document.addEventListener('pointerdown', unlock, true);
+    document.addEventListener('keydown', unlock, true);
+  }
+
+  function loadTrack(index, autoPlay, resumeTime) {
     if (!state.tracks.length) return;
     state.currentIndex = (index + state.tracks.length) % state.tracks.length;
     var track = state.tracks[state.currentIndex];
 
     audio.pause();
     stopAmbient();
-    ambientElapsed = 0;
+    ambientElapsed = typeof resumeTime === 'number' && resumeTime < AMBIENT_DURATION ? resumeTime : 0;
     state.isPlaying = false;
 
     if (track && track.url) {
       state.mode = 'mp3';
       audio.src = track.url;
+      if (typeof resumeTime === 'number' && resumeTime > 0) {
+        audio.addEventListener('loadedmetadata', function restoreT() {
+          audio.removeEventListener('loadedmetadata', restoreT);
+          if (Number.isFinite(audio.duration) && resumeTime < audio.duration) {
+            audio.currentTime = resumeTime;
+          }
+        });
+      }
       audio.load();
     } else {
       state.mode = 'ambient';
       audio.removeAttribute('src');
     }
 
-    if (autoPlay) play();
+    if (autoPlay) play(false);
     else renderUI();
   }
 
-  function play() {
+  function play(isAutoAttempt) {
+    if (!isAutoAttempt) {
+      savePlaybackSession(false);
+    }
+
     var track = state.tracks[state.currentIndex];
     if (track && track.url) {
       state.mode = 'mp3';
@@ -262,41 +310,54 @@
         promise
           .then(function () {
             state.isPlaying = true;
+            savePlaybackSession(false);
             document.dispatchEvent(new CustomEvent('lm:radio-play'));
             renderUI();
           })
           .catch(function () {
-            // Nếu MP3 lỗi, fallback sang Ambient dịu nhẹ
+            if (isAutoAttempt) {
+              armFirstGestureAutoplay();
+              return;
+            }
             state.mode = 'ambient';
-            startAmbient(state.currentIndex);
-            state.isPlaying = true;
-            document.dispatchEvent(new CustomEvent('lm:radio-play'));
-            renderUI();
+            if (startAmbient(state.currentIndex, false) === 'ok') {
+              state.isPlaying = true;
+              savePlaybackSession(false);
+              document.dispatchEvent(new CustomEvent('lm:radio-play'));
+              renderUI();
+            }
           });
       }
       return;
     }
 
     state.mode = 'ambient';
-    if (startAmbient(state.currentIndex)) {
+    var res = startAmbient(state.currentIndex, Boolean(isAutoAttempt));
+    if (res === 'ok') {
       state.isPlaying = true;
+      savePlaybackSession(false);
       document.dispatchEvent(new CustomEvent('lm:radio-play'));
       renderUI();
-    } else {
+    } else if (res === 'blocked') {
+      armFirstGestureAutoplay();
+    } else if (!isAutoAttempt) {
       showToast('Trình duyệt không hỗ trợ Web Audio.');
     }
   }
 
-  function pause() {
+  function pause(byUser) {
     audio.pause();
     stopAmbient();
     state.isPlaying = false;
+    if (byUser) {
+      savePlaybackSession(true);
+    }
     renderUI();
   }
 
   function togglePlay() {
-    if (state.isPlaying) pause();
-    else play();
+    if (state.isPlaying) pause(true);
+    else play(false);
   }
 
   function openPopover() {
@@ -344,21 +405,21 @@
     }
 
     if (els.seekBar) {
-      els.seekBar.addEventListener('input', function () {
-        state.isSeeking = true;
-      });
+      els.seekBar.addEventListener('input', function () { state.isSeeking = true; });
       els.seekBar.addEventListener('change', function () {
         if (state.mode === 'mp3' && Number.isFinite(audio.duration) && audio.duration > 0) {
           audio.currentTime = (parseFloat(els.seekBar.value) / 100) * audio.duration;
         } else {
           ambientElapsed = Math.floor((parseFloat(els.seekBar.value) / 100) * AMBIENT_DURATION);
         }
+        savePlaybackSession();
         state.isSeeking = false;
       });
     }
 
     audio.addEventListener('timeupdate', function () {
       if (state.mode !== 'mp3') return;
+      savePlaybackSession();
       var elsNow = getEls();
       if (!elsNow.seekBar) return;
       if (elsNow.currentTime) elsNow.currentTime.textContent = formatTime(audio.currentTime);
@@ -370,19 +431,19 @@
 
     audio.addEventListener('ended', function () {
       if (state.tracks.length <= 1) {
-        if (state.isLoop) play();
-        else pause();
+        if (state.isLoop) play(false);
+        else pause(false);
         return;
       }
       var nextIdx = state.currentIndex + 1;
       if (nextIdx >= state.tracks.length && !state.isLoop) {
-        pause();
+        pause(false);
       } else {
         loadTrack(nextIdx, true);
       }
     });
 
-    document.addEventListener('lm:video-unmute', pause);
+    document.addEventListener('lm:video-unmute', function () { pause(false); });
 
     document.addEventListener('click', function (e) {
       var elsNow = getEls();
@@ -398,12 +459,28 @@
       closePopover();
     });
 
-    loadTrack(0, false);
+    var savedTrack = 0;
+    var savedTime = 0;
+    var userPaused = false;
+    try {
+      var tIdx = parseInt(sessionStorage.getItem(TRACK_KEY), 10);
+      if (!isNaN(tIdx) && tIdx >= 0 && tIdx < state.tracks.length) savedTrack = tIdx;
+      var tSec = parseFloat(sessionStorage.getItem(TIME_KEY));
+      if (!isNaN(tSec) && tSec > 0) savedTime = tSec;
+      userPaused = sessionStorage.getItem(PAUSE_KEY) === '1';
+    } catch (e) {}
+
+    loadTrack(savedTrack, false, savedTime);
+
+    // Tự động bật Audio mặc định nếu user chưa chủ động bấm dừng
+    if (!userPaused) {
+      play(true);
+    }
   });
 
   window.RadioManager = {
-    play: play,
-    pause: pause,
+    play: function () { play(false); },
+    pause: function () { pause(false); },
     togglePlay: togglePlay,
     open: openPopover,
     close: closePopover
