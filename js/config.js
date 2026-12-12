@@ -22,39 +22,39 @@ window.SITE_CONFIG = {
 
   // 3. LINK ẢNH CHÂN DUNG, NGOẠI HÌNH, NHÀ CỬA & NPC
   images: {
-    gatePortrait: "",      // Ảnh chân dung tròn trên màn Gate
-    route1Banner: "",      // Ảnh chính Tuyến 01 (User Cố Định)
-    route2Banner: "",      // Ảnh chính Tuyến 02 (User Tự Do)
+    gatePortrait: "assets/gateportrait.png",      // Ảnh chân dung tròn trên màn Gate
+    route1Banner: "assets/route1.png",      // Ảnh chính Tuyến 01 (User Cố Định)
+    route2Banner: "assets/route2.png",      // Ảnh chính Tuyến 02 (User Tự Do)
 
     // Ảnh ngoại hình & trang phục theo từng bối cảnh (hiển thị ở mục Diện mạo)
     appearance: {
-      office: "",          // Ảnh Lăng Mạc mặc vest/sơ mi công sở tầng 38
-      evening: "",         // Ảnh Lăng Mạc dự tiệc tối
-      home: ""             // Ảnh Lăng Mạc mặc sơ mi lụa tại nhà riêng
+      office: "assets/office1.png",          // Ảnh Lăng Mạc mặc vest/sơ mi công sở tầng 38
+      evening: "assets/evening.png",         // Ảnh Lăng Mạc dự tiệc tối
+      home: "assets/home.png"             // Ảnh Lăng Mạc mặc sơ mi lụa tại nhà riêng
     },
 
     // Ảnh nhà cửa & 4 địa điểm Thượng Hải (hiển thị khi bấm chọn từng địa điểm)
     locations: {
-      office: "",          // Văn phòng tầng 38 Tập đoàn Lăng Thị
-      mansion: "",         // Dinh thự họ Lăng tại khu Pháp tô giới cũ
-      penthouse: "",       // Căn hộ Penthouse riêng tại Lục Gia Chủy (Nhà Lăng Mạc)
-      port: ""             // Khu phức hợp Cảng Đông & Bến Thượng Hải
+      office: "assets/office.png",          // Văn phòng tầng 38 Tập đoàn Lăng Thị
+      mansion: "assets/mansion.png",         // Dinh thự họ Lăng tại khu Pháp tô giới cũ
+      penthouse: "assets/penthouse.png",       // Căn hộ Penthouse riêng tại Lục Gia Chủy (Nhà Lăng Mạc)
+      port: "assets/port.png"             // Khu phức hợp Cảng Đông & Bến Thượng Hải
     },
 
     // Ảnh đại diện cho các NPC (để trống sẽ tự hiện huy hiệu chữ gọn gàng)
     npcs: {
-      quyTrieuDuong: "",   // Quý Triêu Dương (chỉ hiện ở Tuyến 02)
-      huaTrach: "",        // Trợ lý Hứa Trạch
-      langChanHoanh: "",   // Chủ tịch Lăng Chấn Hoành
-      tongUyen: "",        // Phu nhân Tống Uyển
-      langKienQuoc: ""     // Giám đốc Lăng Kiến Quốc
+      quyTrieuDuong: "assets/quytrieuduong.png",   // Quý Triêu Dương (chỉ hiện ở Tuyến 02)
+      huaTrach: "assets/huatrach.png",        // Trợ lý Hứa Trạch
+      langChanHoanh: "assets/langchanhoanh.png",   // Chủ tịch Lăng Chấn Hoành
+      tongUyen: "assets/tonguyen.png",        // Phu nhân Tống Uyển
+      langKienQuoc: "assets/langkienquoc.png"     // Giám đốc Lăng Kiến Quốc
     },
 
     // Thư viện ảnh mở rộng (Lightbox tự động gom thêm các ảnh ở trên nếu đã điền)
     gallery: [
-      { title: "Lăng Mạc · Chân dung Gate", subtitle: "Lục Gia Chủy, Thượng Hải", url: "" },
-      { title: "Tuyến 01 · User Cố Định", subtitle: "Thiếu Gia Trở Về", url: "" },
-      { title: "Tuyến 02 · User Tự Do", subtitle: "Đại Thiếu Gia Lăng Thị", url: "" }
+      { title: "Lăng Mạc · Chân dung Gate", subtitle: "Lục Gia Chủy, Thượng Hải", url: "assets/gateportrait.png" },
+      { title: "Tuyến 01 · Thân phận Cố Định", subtitle: "Thiếu Gia Trở Về", url: "assets/route1.png" },
+      { title: "Tuyến 02 · Thân phận Tự Do", subtitle: "Đại Thiếu Gia Lăng Thị", url: "assets/route2.png" }
     ]
   },
 
