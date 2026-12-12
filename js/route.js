@@ -1,5 +1,5 @@
 /* ==========================================================================
-   ROUTE ENGINE: DRAWER PC/MOBILE, MEDIA SLOTS (3 OUTFITS), 3D TILT & BUILDER
+   ROUTE ENGINE (60FPS OPTIMIZED): DRAWER, 3 OUTFITS, SCROLL CACHE & BUILDER
    ========================================================================== */
 
 (function () {
@@ -167,6 +167,11 @@
     var layer = document.getElementById('rippleLayer');
     if (!layer) return;
 
+    if (layer.children.length > 8) {
+      var first = layer.querySelector('.touch-shockwave');
+      if (first) layer.removeChild(first);
+    }
+
     var ring = document.createElement('span');
     ring.className = 'touch-shockwave';
     ring.style.left = x + 'px';
@@ -181,7 +186,7 @@
       layer.appendChild(echo);
       setTimeout(function () {
         if (echo.parentNode) echo.parentNode.removeChild(echo);
-      }, 1200);
+      }, 1120);
     }
 
     var scan = document.getElementById('waveScanLine');
@@ -194,7 +199,7 @@
 
     setTimeout(function () {
       if (ring.parentNode) ring.parentNode.removeChild(ring);
-    }, 920);
+    }, 880);
   }
 
   function resolveImageUrl(keys) {
@@ -226,7 +231,6 @@
       if (typeof app[styleKey] === 'string' && app[styleKey].trim()) {
         return app[styleKey].trim();
       }
-      // Nếu slot đang chọn chưa có ảnh, thử tìm bất kỳ ảnh trang phục nào đã điền
       var anyStyle = ['office', 'evening', 'home'].find(function (k) {
         return typeof app[k] === 'string' && app[k].trim();
       });
@@ -441,24 +445,32 @@
       var ty = -100;
       var cx = -100;
       var cy = -100;
-      var active = false;
+      var rafRunning = false;
 
       function tick() {
-        cx += (tx - cx) * 0.22;
-        cy += (ty - cy) * 0.22;
+        var dx = tx - cx;
+        var dy = ty - cy;
+        cx += dx * 0.24;
+        cy += dy * 0.24;
         cursor.style.transform = 'translate3d(' + cx.toFixed(1) + 'px, ' + cy.toFixed(1) + 'px, 0)';
-        window.requestAnimationFrame(tick);
+        if (Math.abs(dx) > 0.35 || Math.abs(dy) > 0.35) {
+          window.requestAnimationFrame(tick);
+        } else {
+          rafRunning = false;
+        }
       }
 
       document.addEventListener('pointermove', function (e) {
         if (e.pointerType !== 'mouse') return;
         tx = e.clientX;
         ty = e.clientY;
-        if (!active) {
-          active = true;
+        if (!cursor.classList.contains('is-visible')) {
           cx = tx;
           cy = ty;
           cursor.classList.add('is-visible');
+        }
+        if (!rafRunning) {
+          rafRunning = true;
           window.requestAnimationFrame(tick);
         }
         cursor.classList.toggle('is-hovering', Boolean(e.target.closest('a, button, input, textarea')));
@@ -466,7 +478,7 @@
 
       document.addEventListener('mouseleave', function () {
         cursor.classList.remove('is-visible');
-        active = false;
+        rafRunning = false;
       });
     }
 
@@ -480,8 +492,8 @@
         var py = y / r.height - 0.5;
         heroCard.style.setProperty('--mx', x.toFixed(1) + 'px');
         heroCard.style.setProperty('--my', y.toFixed(1) + 'px');
-        heroCard.style.setProperty('--rx', (-py * 7).toFixed(2) + 'deg');
-        heroCard.style.setProperty('--ry', (px * 8).toFixed(2) + 'deg');
+        heroCard.style.setProperty('--rx', (-py * 6).toFixed(2) + 'deg');
+        heroCard.style.setProperty('--ry', (px * 7).toFixed(2) + 'deg');
       });
 
       heroCard.addEventListener('pointerleave', function () {
@@ -540,7 +552,7 @@
         curtain.classList.add('is-active');
         setTimeout(function () {
           window.location.href = href;
-        }, 300);
+        }, 280);
       });
     });
 
@@ -879,9 +891,7 @@
       updateProgress();
     }
 
-    if (formEl) {
-      formEl.addEventListener('input', updatePreview);
-    }
+    if (formEl) formEl.addEventListener('input', updatePreview);
 
     var presetBtns = document.querySelectorAll('[data-preset]');
     presetBtns.forEach(function (btn) {
@@ -929,6 +939,7 @@
     updatePreview();
   }
 
+  // Cache vị trí các mục để cuộn không bị tính toán lại DOM (chống lag)
   function initScrollSpyAndProgress() {
     var revealEls = document.querySelectorAll('.reveal-up');
     if ('IntersectionObserver' in window) {
@@ -939,22 +950,33 @@
             obs.unobserve(entry.target);
           }
         });
-      }, { threshold: 0.1 });
+      }, { threshold: 0.08 });
       revealEls.forEach(function (el) { obs.observe(el); });
     } else {
       revealEls.forEach(function (el) { el.classList.add('is-visible'); });
     }
 
-    var navLinks = document.querySelectorAll('.route-nav-link');
+    var navLinks = Array.prototype.slice.call(document.querySelectorAll('.route-nav-link'));
     var sections = Array.prototype.slice.call(document.querySelectorAll('section[id]'));
     var backBtn = document.getElementById('backToTopBtn');
     var ringProg = document.getElementById('topRingProgress');
     var headerBar = document.getElementById('scrollProgressBar');
     var CIRCUMFERENCE = 125.6;
 
-    function onScroll() {
+    var cachedOffsets = [];
+    var maxScroll = 1;
+    var scrollTicking = false;
+
+    function measureLayout() {
+      maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+      cachedOffsets = sections.map(function (sec) {
+        return { id: sec.id, top: sec.offsetTop - 165 };
+      });
+    }
+
+    function updateOnScroll() {
+      scrollTicking = false;
       var scrollY = window.scrollY || window.pageYOffset;
-      var maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
       var ratio = Math.min(1, Math.max(0, scrollY / maxScroll));
 
       if (headerBar) headerBar.style.width = (ratio * 100).toFixed(1) + '%';
@@ -962,19 +984,30 @@
       if (backBtn) backBtn.hidden = scrollY < 320;
 
       var currentId = '';
-      sections.forEach(function (sec) {
-        if (scrollY >= sec.offsetTop - 165) {
-          currentId = sec.id;
-        }
-      });
+      for (var i = 0; i < cachedOffsets.length; i++) {
+        if (scrollY >= cachedOffsets[i].top) currentId = cachedOffsets[i].id;
+      }
 
       navLinks.forEach(function (link) {
         link.classList.toggle('is-active', link.getAttribute('href') === '#' + currentId);
       });
     }
 
+    function onScroll() {
+      if (!scrollTicking) {
+        scrollTicking = true;
+        window.requestAnimationFrame(updateOnScroll);
+      }
+    }
+
+    measureLayout();
+    updateOnScroll();
     window.addEventListener('scroll', onScroll, { passive: true });
-    onScroll();
+    window.addEventListener('resize', function () {
+      measureLayout();
+      updateOnScroll();
+    });
+    window.addEventListener('load', measureLayout);
 
     if (backBtn) {
       backBtn.addEventListener('click', function () {

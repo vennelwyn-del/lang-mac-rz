@@ -1,10 +1,8 @@
 /* ==========================================================================
-   GATE APP: TÁCH CHỮ GỢN SÓNG, LỌC CHẤT LỎNG SVG, TIA QUÉT & NGHIÊNG 3D
+   GATE APP: MƯỢT 60FPS, TÁCH CHỮ GỢN SÓNG, CHẠM NHIỄU SÓNG & NGHIÊNG 3D
    ========================================================================== */
 
 (function () {
-  var liquidAnimId = null;
-
   function syncScrollLock() {
     var lightboxModal = document.getElementById('lightboxModal');
     var anyOpen = Boolean(lightboxModal && !lightboxModal.hidden);
@@ -29,7 +27,6 @@
     }, 2800);
   }
 
-  // Tách từng chữ cái của "Lăng Mạc" để chạy sóng mượt mà
   function splitTitleLetters() {
     var titleEl = document.getElementById('gateTitle');
     if (!titleEl) return;
@@ -51,10 +48,16 @@
     }
   }
 
-  // Tạo vòng nhiễu sóng + tia quét ngang quang học tại đúng điểm chạm
+  // Tạo vòng nhiễu sóng quang học + tia quét ngang (không gây lag GPU)
   function spawnOpticalShockwave(x, y, withEcho, isThemeWave) {
     var layer = document.getElementById('rippleLayer');
     if (!layer) return;
+
+    // Giới hạn số phần tử DOM đồng thời để không nghẽn nếu bấm liên tục
+    if (layer.children.length > 8) {
+      var first = layer.querySelector('.touch-shockwave');
+      if (first) layer.removeChild(first);
+    }
 
     var ring = document.createElement('span');
     ring.className = 'touch-shockwave' + (isThemeWave ? ' touch-shockwave--theme' : '');
@@ -70,7 +73,7 @@
       layer.appendChild(echo);
       setTimeout(function () {
         if (echo.parentNode) echo.parentNode.removeChild(echo);
-      }, 1300);
+      }, 1150);
     }
 
     var scan = document.getElementById('waveScanLine');
@@ -83,41 +86,7 @@
 
     setTimeout(function () {
       if (ring.parentNode) ring.parentNode.removeChild(ring);
-    }, 1000);
-  }
-
-  // Gợn sóng biến dạng chất lỏng SVG trực tiếp trên vòng chân dung
-  function triggerLiquidAvatarRipple() {
-    var target = document.getElementById('avatarLiquidTarget');
-    var disp = document.getElementById('liquidDispMap');
-    var turb = document.getElementById('liquidTurb');
-    if (!target || !disp || !turb) return;
-
-    if (liquidAnimId) window.cancelAnimationFrame(liquidAnimId);
-    target.style.filter = 'url(#liquidWaveFilter)';
-
-    var start = performance.now();
-    var duration = 560;
-
-    function step(now) {
-      var t = Math.min(1, (now - start) / duration);
-      var env = Math.sin(t * Math.PI);
-      var scaleVal = env * 22;
-      var freq = 0.02 + t * 0.03;
-
-      disp.setAttribute('scale', scaleVal.toFixed(1));
-      turb.setAttribute('baseFrequency', freq.toFixed(3) + ' 0.065');
-
-      if (t < 1) {
-        liquidAnimId = window.requestAnimationFrame(step);
-      } else {
-        disp.setAttribute('scale', '0');
-        target.style.filter = '';
-        liquidAnimId = null;
-      }
-    }
-
-    liquidAnimId = window.requestAnimationFrame(step);
+    }, 900);
   }
 
   function triggerWaveGlitch(el) {
@@ -165,6 +134,7 @@
     };
   }
 
+  // Con trỏ ngọc trai PC (tự dừng rAF khi chuột đứng yên để không tốn CPU)
   function initPearlCursor() {
     var cursor = document.getElementById('pearlCursor');
     if (!cursor) return;
@@ -174,24 +144,33 @@
     var targetY = -100;
     var curX = -100;
     var curY = -100;
-    var active = false;
+    var rafRunning = false;
 
     function tick() {
-      curX += (targetX - curX) * 0.22;
-      curY += (targetY - curY) * 0.22;
+      var dx = targetX - curX;
+      var dy = targetY - curY;
+      curX += dx * 0.24;
+      curY += dy * 0.24;
       cursor.style.transform = 'translate3d(' + curX.toFixed(1) + 'px, ' + curY.toFixed(1) + 'px, 0)';
-      window.requestAnimationFrame(tick);
+
+      if (Math.abs(dx) > 0.35 || Math.abs(dy) > 0.35) {
+        window.requestAnimationFrame(tick);
+      } else {
+        rafRunning = false;
+      }
     }
 
     document.addEventListener('pointermove', function (e) {
       if (e.pointerType !== 'mouse') return;
       targetX = e.clientX;
       targetY = e.clientY;
-      if (!active) {
-        active = true;
+      if (!cursor.classList.contains('is-visible')) {
         curX = targetX;
         curY = targetY;
         cursor.classList.add('is-visible');
+      }
+      if (!rafRunning) {
+        rafRunning = true;
         window.requestAnimationFrame(tick);
       }
       var hoverInteractive = e.target.closest('a, button, input');
@@ -200,7 +179,7 @@
 
     document.addEventListener('mouseleave', function () {
       cursor.classList.remove('is-visible');
-      active = false;
+      rafRunning = false;
     });
   }
 
@@ -226,8 +205,8 @@
 
           card.style.setProperty('--mx', x.toFixed(1) + 'px');
           card.style.setProperty('--my', y.toFixed(1) + 'px');
-          card.style.setProperty('--rx', (-py * 7).toFixed(2) + 'deg');
-          card.style.setProperty('--ry', (px * 8).toFixed(2) + 'deg');
+          card.style.setProperty('--rx', (-py * 6).toFixed(2) + 'deg');
+          card.style.setProperty('--ry', (px * 7).toFixed(2) + 'deg');
         });
       }
 
@@ -246,7 +225,7 @@
         card.appendChild(ripple);
         setTimeout(function () {
           if (ripple.parentNode) ripple.parentNode.removeChild(ripple);
-        }, 700);
+        }, 650);
       });
     });
 
@@ -261,7 +240,7 @@
         curtain.classList.add('is-active');
         setTimeout(function () {
           window.location.href = href;
-        }, 320);
+        }, 300);
       });
     });
 
@@ -286,7 +265,7 @@
 
     if (crestBtn) {
       crestBtn.addEventListener('click', function () {
-        triggerLiquidAvatarRipple();
+        triggerWaveGlitch(avatarStage);
         triggerWaveGlitch(gateTitle);
         gateTitle.classList.remove('is-char-waving');
         void gateTitle.offsetWidth;
@@ -312,7 +291,7 @@
     }
 
     if (themeBtn) {
-      themeBtn.addEventListener('click', function (e) {
+      themeBtn.addEventListener('click', function () {
         var r = themeBtn.getBoundingClientRect();
         spawnOpticalShockwave(r.left + r.width / 2, r.top + r.height / 2, true, true);
         if (window.AmbientCanvas) window.AmbientCanvas.pulse(r.left + r.width / 2, r.top + r.height / 2);
@@ -325,18 +304,12 @@
       });
     }
 
-    document.addEventListener('lm:radio-play', function () {
-      document.body.classList.add('is-music-active');
-    });
-
     if (avatarBtn) {
-      avatarBtn.addEventListener('mouseenter', triggerLiquidAvatarRipple);
       avatarBtn.addEventListener('click', function () {
-        triggerLiquidAvatarRipple();
         triggerWaveGlitch(avatarStage);
         setTimeout(function () {
           if (window.MediaManager) window.MediaManager.openLightbox('gatePortrait');
-        }, 260);
+        }, 180);
       });
     }
 
@@ -354,17 +327,6 @@
     initPearlCursor();
     bindPortalInteractions();
     bindGateActions();
-
-    var radioBtn = document.getElementById('radioPlayBtn');
-    if (radioBtn) {
-      radioBtn.addEventListener('click', function () {
-        setTimeout(function () {
-          var toggleEl = document.getElementById('radioToggleBtn');
-          var isPlaying = toggleEl ? toggleEl.classList.contains('is-playing') : false;
-          document.body.classList.toggle('is-music-active', isPlaying);
-        }, 60);
-      });
-    }
   });
 
   window.GateApp = {
