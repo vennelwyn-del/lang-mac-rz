@@ -1,5 +1,5 @@
 /* ==========================================================================
-   ROUTE ENGINE: DRAWER PC/MOBILE, MEDIA SLOTS, 3D TILT, VOICE SAMPLES & BUILDER
+   ROUTE ENGINE: DRAWER PC/MOBILE, MEDIA SLOTS (3 OUTFITS), 3D TILT & BUILDER
    ========================================================================== */
 
 (function () {
@@ -30,15 +30,18 @@
   var STYLE_DATA = {
     office: {
       caption: 'Văn phòng tầng 38 · Lục Gia Chủy',
-      text: 'Sơ mi sáng màu cắt may vừa khít cơ thể phối cùng áo gile, vest thiết kế riêng và cặp kính gọng kim loại nửa viền dưới. Mọi nếp áo đều phẳng phiu, tuyệt đối đúng mực.'
+      text: 'Sơ mi sáng màu cắt may vừa khít cơ thể phối cùng áo gile, vest thiết kế riêng và cặp kính gọng kim loại nửa viền dưới. Mọi nếp áo đều phẳng phiu, tuyệt đối đúng mực.',
+      hanzi: '办公 · 西装'
     },
     evening: {
       caption: 'Tiệc tối & Giao thiệp hào môn',
-      text: 'Cổ áo sơ mi mở nhẹ một cúc kết hợp cùng cà vạt lụa hẹp, kẹp cổ áo kim loại hoặc đai cổ da bản mảnh ẩn tinh tế, giữ vẻ cấm dục mà vẫn sắc lạnh.'
+      text: 'Cổ áo sơ mi mở nhẹ một cúc kết hợp cùng cà vạt lụa hẹp, kẹp cổ áo kim loại hoặc đai cổ da bản mảnh ẩn tinh tế, giữ vẻ cấm dục mà vẫn sắc lạnh.',
+      hanzi: '夜宴 · 颈环'
     },
     home: {
       caption: 'Không gian riêng tư tại căn hộ',
-      text: 'Trút bỏ bộ vest cứng nhắc để thay bằng áo sơ mi lụa tối màu rộng rãi, thoải mái hơn nhưng vẫn giữ thói quen ngăn nắp trong sinh hoạt.'
+      text: 'Trút bỏ bộ vest cứng nhắc để thay bằng áo sơ mi lụa tối màu rộng rãi, thoải mái hơn nhưng vẫn giữ thói quen ngăn nắp trong sinh hoạt.',
+      hanzi: '私宅 · 丝绸'
     }
   };
 
@@ -49,12 +52,12 @@
       note: 'Hương gỗ trầm lắng pha vị bạc hà thanh mát, sắc lạnh nhưng sạch sẽ, chỉ thoang thoảng khi đứng đủ gần.'
     },
     cedar: {
-      label: 'Chủ đạo · Gỗ tuyết tùng lạnh',
+      label: 'Nốt chủ đạo · Gỗ tuyết tùng lạnh',
       width: '68%',
       note: 'Tầng hương gỗ khô lạnh bám trên cổ áo sơ mi phẳng phiu, tạo cảm giác xa cách và kiềm chế.'
     },
     mint: {
-      label: 'Khởi đầu · Bạc hà đắng thanh khiết',
+      label: 'Nốt mở đầu · Bạc hà đắng thanh khiết',
       width: '44%',
       note: 'Vị mát lạnh hơi nhẫn đắng lướt qua rất nhanh khi hắn vừa bước từ ngoài trời mưa vào phòng.'
     }
@@ -99,7 +102,7 @@
     },
     flirt: {
       user: 'Trời lạnh quá đi mất, anh về sớm mua giúp em cốc trà sữa nóng nhé (つ﹏⊂)',
-      reply: 'Seen.',
+      reply: '',
       seenOnly: true
     },
     work: {
@@ -208,8 +211,29 @@
       if (imgs.npcs && typeof imgs.npcs[k] === 'string' && imgs.npcs[k].trim()) {
         return imgs.npcs[k].trim();
       }
+      if (imgs.appearance && typeof imgs.appearance[k] === 'string' && imgs.appearance[k].trim()) {
+        return imgs.appearance[k].trim();
+      }
     }
     return '';
+  }
+
+  function resolveAppearanceUrl(styleKey) {
+    var imgs = (window.SITE_CONFIG && window.SITE_CONFIG.images) || {};
+    var app = imgs.appearance;
+
+    if (app && typeof app === 'object') {
+      if (typeof app[styleKey] === 'string' && app[styleKey].trim()) {
+        return app[styleKey].trim();
+      }
+      // Nếu slot đang chọn chưa có ảnh, thử tìm bất kỳ ảnh trang phục nào đã điền
+      var anyStyle = ['office', 'evening', 'home'].find(function (k) {
+        return typeof app[k] === 'string' && app[k].trim();
+      });
+      if (anyStyle) return app[anyStyle].trim();
+    }
+
+    return resolveImageUrl(['charAppearance', 'appearanceDetail', 'gatePortrait']);
   }
 
   function openCustomLightbox(url, title, subtitle, fallbackConfigKey) {
@@ -266,6 +290,34 @@
     };
   }
 
+  function updateAppearancePanel(styleKey) {
+    var item = STYLE_DATA[styleKey];
+    if (!item) return;
+
+    var styleBox = document.getElementById('styleDisplay');
+    if (styleBox) {
+      styleBox.innerHTML = '<p class="style-caption">' + item.caption + '</p><p class="style-text">' + item.text + '</p>';
+    }
+
+    var appImg = document.getElementById('appearanceSlotImg');
+    var appFallback = document.getElementById('appearanceSlotFallback');
+    var appZoomBtn = document.getElementById('appearanceZoomBtn');
+    var appUrl = resolveAppearanceUrl(styleKey);
+
+    if (appFallback) {
+      var spanEl = appFallback.querySelector('span');
+      if (spanEl && item.hanzi) spanEl.textContent = item.hanzi;
+    }
+
+    bindSlotImage(appImg, appFallback, appUrl);
+
+    if (appZoomBtn) {
+      appZoomBtn.onclick = function () {
+        openCustomLightbox(appUrl, 'Diện Mạo Lăng Mạc — ' + item.caption, 'MINH HỌA NGOẠI HÌNH');
+      };
+    }
+  }
+
   function hydrateLinksAndMediaSlots() {
     var cfg = window.SITE_CONFIG || {};
     var links = cfg.links || {};
@@ -305,18 +357,7 @@
       });
     }
 
-    var appUrl = resolveImageUrl(['charAppearance', 'appearance', 'appearanceDetail', 'gatePortrait']);
-    var appImg = document.getElementById('appearanceSlotImg');
-    var appFallback = document.getElementById('appearanceSlotFallback');
-    bindSlotImage(appImg, appFallback, appUrl);
-
-    var appZoomBtn = document.getElementById('appearanceZoomBtn');
-    if (appZoomBtn) {
-      appZoomBtn.addEventListener('click', function () {
-        openCustomLightbox(appUrl, 'Diện Mạo & Phong Cách Lăng Mạc', 'MINH HỌA NGOẠI HÌNH');
-      });
-    }
-
+    updateAppearancePanel('office');
     updateLocationPanel('office');
 
     document.querySelectorAll('[data-npc-avatar]').forEach(function (box) {
@@ -526,14 +567,12 @@
     });
 
     var styleBtns = document.querySelectorAll('.style-btn');
-    var styleBox = document.getElementById('styleDisplay');
     styleBtns.forEach(function (btn) {
       btn.addEventListener('click', function () {
-        var item = STYLE_DATA[btn.getAttribute('data-style')];
-        if (!item || !styleBox) return;
+        var key = btn.getAttribute('data-style');
         styleBtns.forEach(function (b) { b.classList.remove('is-active'); });
         btn.classList.add('is-active');
-        styleBox.innerHTML = '<p class="style-caption">' + item.caption + '</p><p class="style-text">' + item.text + '</p>';
+        updateAppearancePanel(key);
       });
     });
 
@@ -748,7 +787,7 @@
         '',
         '   • Đường nét gương mặt & Khí chất: ' + val('fFace', '[Mô tả đường nét gương mặt, thần thái của bạn]'),
         '',
-        '   • Mùi hương cơ thể: ' + val('fScent', '[Mô tả mùi hương đặc trưng của bạn]'),
+        '   • Mùi hương: ' + val('fScent', '[Mô tả mùi hương đặc trưng của bạn]'),
         '',
         '˚────୨ৎ────ִֶָ',
         '',
@@ -757,13 +796,13 @@
         '⊹ ᵎ‎ꫂ᭪݁ᵎ ˚˚ Tính cách hiện tại & Cách bạn đối xử / xưng hô với Lăng Mạc:',
         '   ' + val('fPersonality', '[Mô tả tính cách của bạn, thái độ của bạn đối với Lăng Mạc và cách bạn gọi hắn]'),
         '',
-        '⊹ ᵎ‎ꫂ᭪݁ᵎ ˚˚ Sự thật về Gia đình nuôi / Quá khứ hoặc Mục đích thật sự bạn giấu trong lòng (Lăng Mạc chưa biết ở Turn 1):',
+        '⊹ ᵎ‎ꫂ᭪݁ᵎ ˚˚ Sự thật về Gia đình nuôi / Quá khứ hoặc Mục đích thật sự bạn giấu trong lòng:',
         '   ' + val('fSecret', '[Điều bạn giấu kín về tình trạng hiện tại của gia đình nuôi hoặc lý do thật sự khiến bạn đồng ý quay về nhà họ Lăng vào lúc này]'),
         '',
         '⊹ ᵎ‎ꫂ᭪݁ᵎ ˚˚ Danh sách NPC Bổ sung do bạn Tự Tạo (Tùy chọn, đánh số 1, 2... hoặc ghi "Không có"):',
         '   ' + val('fNpc', 'Không có'),
         '',
-        '⊹ ᵎ‎ꫂ᭪݁ᵎ ˚˚ Bối cảnh Mở màn (Turn 1):',
+        '⊹ ᵎ‎ꫂ᭪݁ᵎ ˚˚ Bối cảnh Mở màn:',
         '   ' + val('fOpening', 'Tự động khớp theo hồ sơ'),
         '',
         '      ‿̩͙⊱༒︎༻♱༺༒︎⊰‿̩͙'
@@ -790,7 +829,7 @@
       '',
       '   • Đường nét gương mặt & Khí chất: ' + val('fFace', '[Mô tả đường nét gương mặt, thần thái của bạn]'),
       '',
-      '   • Mùi hương cơ thể: ' + val('fScent', '[Mô tả mùi hương đặc trưng của bạn]'),
+      '   • Mùi hương: ' + val('fScent', '[Mô tả mùi hương đặc trưng của bạn]'),
       '',
       '˚────୨ৎ────ִֶָ',
       '',
@@ -799,13 +838,13 @@
       '⊹ ᵎ‎ꫂ᭪݁ᵎ ˚˚ Tính cách hiện tại & Cách bạn đối xử / xưng hô với Lăng Mạc:',
       '   ' + val('fPersonality', '[Mô tả tính cách của bạn, cách bạn tương tác và gọi Lăng Mạc ở thời điểm ban đầu]'),
       '',
-      '⊹ ᵎ‎ꫂ᭪݁ᵎ ˚˚ Sự thật về Gia đình / Quá khứ hoặc Lý do thật sự bạn giấu trong lòng (Lăng Mạc chưa biết ở Turn 1):',
+      '⊹ ᵎ‎ꫂ᭪݁ᵎ ˚˚ Sự thật về Gia đình / Quá khứ hoặc Lý do thật sự bạn giấu trong lòng:',
       '   ' + val('fSecret', '[Điều bạn giấu kín, mục đích riêng hoặc mối liên hệ ngầm của bạn mà Lăng Mạc chưa hề hay biết]'),
       '',
       '⊹ ᵎ‎ꫂ᭪݁ᵎ ˚˚ Danh sách NPC Bổ sung do bạn Tự Tạo (Tùy chọn, đánh số 1, 2... hoặc ghi "Không có"):',
       '   ' + val('fNpc', 'Không có'),
       '',
-      '⊹ ᵎ‎ꫂ᭪݁ᵎ ˚˚ Bối cảnh Mở màn (Turn 1):',
+      '⊹ ᵎ‎ꫂ᭪݁ᵎ ˚˚ Bối cảnh Mở màn:',
       '   ' + val('fOpening', 'Tự động khớp theo hồ sơ'),
       '',
       '      ‿̩͙⊱༒︎༻♱༺༒︎⊰‿̩͙'
