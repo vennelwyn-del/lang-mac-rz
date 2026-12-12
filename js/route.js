@@ -49,12 +49,12 @@
       note: 'Hương gỗ trầm lắng pha vị bạc hà thanh mát, sắc lạnh nhưng sạch sẽ, chỉ thoang thoảng khi đứng đủ gần.'
     },
     cedar: {
-      label: 'Nốt chủ đạo · Gỗ tuyết tùng lạnh',
+      label: 'Chủ đạo · Gỗ tuyết tùng lạnh',
       width: '68%',
       note: 'Tầng hương gỗ khô lạnh bám trên cổ áo sơ mi phẳng phiu, tạo cảm giác xa cách và kiềm chế.'
     },
     mint: {
-      label: 'Nốt mở đầu · Bạc hà đắng thanh khiết',
+      label: 'Khởi đầu · Bạc hà đắng thanh khiết',
       width: '44%',
       note: 'Vị mát lạnh hơi nhẫn đắng lướt qua rất nhanh khi hắn vừa bước từ ngoài trời mưa vào phòng.'
     }
@@ -99,7 +99,7 @@
     },
     flirt: {
       user: 'Trời lạnh quá đi mất, anh về sớm mua giúp em cốc trà sữa nóng nhé (つ﹏⊂)',
-      reply: '',
+      reply: 'Seen.',
       seenOnly: true
     },
     work: {
