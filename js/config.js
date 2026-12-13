@@ -8,8 +8,8 @@ window.SITE_CONFIG = {
   // 1. ĐƯỜNG DẪN WEBSITE & GOOGLE AI STUDIO
   links: {
     mainWebsite: "https://vennelwyn-del.github.io/Baoungdoinhau/",       
-    aiStudioRoute1: "",    // Link Google AI Studio riêng cho Tuyến 1 (User Cố Định)
-    aiStudioRoute2: "",    // Link Google AI Studio riêng cho Tuyến 2 (User Tự Do)
+    aiStudioRoute1: "https://aistudio.google.com/app/prompts?state=%7B%22ids%22:%5B%2212hTMxmswIhPkeF6BFTSSqebE4_G9O00k%22%5D,%22action%22:%22open%22,%22userId%22:%22115575746392317824834%22,%22resourceKeys%22:%7B%7D%7D&usp=sharing",    // Link Google AI Studio riêng cho Tuyến 1 (User Cố Định)
+    aiStudioRoute2: "https://aistudio.google.com/app/prompts?state=%7B%22ids%22:%5B%221w_lk_xBwE6Ds6hngqMa8MVWlEhCJAR9u%22%5D,%22action%22:%22open%22,%22userId%22:%22115575746392317824834%22,%22resourceKeys%22:%7B%7D%7D&usp=sharing",    // Link Google AI Studio riêng cho Tuyến 2 (User Tự Do)
     route1Page: "tuyen-co-dinh.html",
     route2Page: "tuyen-tu-do.html"
   },
