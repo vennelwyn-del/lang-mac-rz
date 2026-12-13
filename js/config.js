@@ -60,16 +60,16 @@ window.SITE_CONFIG = {
   // 4. LINK FILE GHI ÂM VOICE MẪU (.mp3) TƯƠNG ỨNG VỚI 3 CÂU THOẠI TỪ FILE 3
   voices: {
     sample1: {
-      title: "Thăm dò lập trường",
-      url: ""              // Dán link file .mp3/.wav giọng đọc mẫu 1
+      title: "Gặp riêng sau bữa tiệc nhà họ Lăng.",
+      url: "assets/voice1.mp3"              // Dán link file .mp3/.wav giọng đọc mẫu 1
     },
     sample2: {
-      title: "Gạt bỏ lấy lòng",
-      url: ""              // Dán link file .mp3/.wav giọng đọc mẫu 2
+      title: "Rạch ròi, bắt bài thiếu gia thật.",
+      url: "assets/voice2.mp3"              // Dán link file .mp3/.wav giọng đọc mẫu 2
     },
     sample3: {
-      title: "Khoảng lặng sau lớp vỏ",
-      url: ""              // Dán link file .mp3/.wav giọng đọc mẫu 3
+      title: "18+",
+      url: "assets/voice3.mp3"              // Dán link file .mp3/.wav giọng đọc mẫu 3
     }
   },
 
